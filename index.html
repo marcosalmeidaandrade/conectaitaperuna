@@ -1632,7 +1632,13 @@
         </div>
 
         <div class="painel-sec-card bg-white rounded-xl shadow-sm p-3.5 sm:p-5 border border-slate-200 space-y-3 sm:space-y-4">
-          <h2 class="font-bold text-slate-800 text-base">Alertas de Manutenção Preventiva (Climatização/CFTV)</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-bold text-slate-800 text-base">Alertas de Manutenção Preventiva (Climatização/CFTV)</h2>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="exportarPreventivasRelatorio('csv')" class="text-[11px] bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1 rounded-lg font-bold">CSV</button>
+              <button type="button" onclick="exportarPreventivasRelatorio('pdf')" class="text-[11px] bg-conecta-green hover:bg-conecta-emerald text-white px-2.5 py-1 rounded-lg font-bold">PDF</button>
+            </div>
+          </div>
           <div id="painel-preventivas" class="space-y-2 text-sm text-slate-500"></div>
           <div data-admin-only="true" class="pt-3 border-t">
             <h3 class="font-bold text-slate-700 text-sm mb-2">Alertas de Estoque Baixo</h3>
@@ -1699,6 +1705,10 @@
           <div>
             <h2 class="font-bold text-slate-800 text-base">Estatísticas de Tempo e Produtividade por Técnico</h2>
             <p class="text-xs text-slate-500">Medição automática desde a geração do orçamento até a finalização da OS em campo.</p>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="exportarOSTecnicosRelatorio('csv')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-bold">Exportar CSV</button>
+            <button type="button" onclick="exportarOSTecnicosRelatorio('pdf')" class="text-xs bg-conecta-green hover:bg-conecta-emerald text-white px-3 py-1.5 rounded-lg font-bold">Exportar PDF</button>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1939,8 +1949,18 @@
         <div id="rel-pc-conteudo" class="overflow-x-auto text-xs"></div>
       </div>
 
-      <div class="bg-white p-3 rounded-xl border border-slate-200">
-        <input id="busca-financeiro" oninput="renderFinanceiro()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="w-full border rounded-lg px-3.5 py-2 text-xs" />
+      <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2.5 text-xs">
+        <input id="busca-financeiro" oninput="renderFinanceiro()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="flex-1 min-w-[210px] border rounded-lg px-3.5 py-2 text-xs" />
+        <div class="flex items-center gap-2">
+          <label class="font-bold text-slate-700">Origem / Grupo:</label>
+          <select id="filtro-fin-origem" onchange="renderFinanceiro()" class="border rounded-lg px-3 py-2 text-xs font-semibold">
+            <option value="todos">Todos os Lançamentos</option>
+            <option value="contrato_manutencao">Contratos de Manutenção</option>
+            <option value="os_servico">Ordens de Serviço (OSs)</option>
+            <option value="comissao_os">Comissões de OS</option>
+            <option value="avulso">Lançamentos Avulsos / Fixos</option>
+          </select>
+        </div>
       </div>
       <div id="lista-financeiro" class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden"></div>
     </section>
@@ -4066,10 +4086,12 @@
         ? abertas.slice(0, 8).map(o => {
             const end = o.clienteEndereco || state.clientes.find(c => c.id === o.clienteId)?.endereco || '';
             const endEsc = end.replace(/'/g, "\\'");
+            const gargalo = obterAlertaGargaloOS(o);
             return `
-            <div class="flex flex-wrap items-center justify-between gap-2 p-3 bg-slate-50 rounded-lg border border-slate-200">
+            <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border ${gargalo ? 'bg-rose-50/40 border-rose-300' : 'bg-slate-50 border-slate-200'}">
               <div>
                 <span class="font-bold text-conecta-emerald">${o.numero}</span> • <span class="font-semibold text-slate-800">${o.clienteNome}</span>
+                ${gargalo ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold ${gargalo.classe}">⚠ ${gargalo.texto}</span>` : ''}
                 <p class="text-xs text-slate-500">Agendada: <strong>${formatarDataBR(o.dataAgendamento)}</strong> • Técnico: <strong>${o.tecnico || 'Não atribuído'}</strong></p>
                 <p class="text-[11px] text-slate-500">Status: <strong class="${o.status === 'em_andamento' ? 'text-amber-500' : 'text-blue-500'}">${o.status.replace('_', ' ').toUpperCase()}</strong>${o.iniciadaEm ? ` • Iniciada: ${formatarDataHoraBR(o.iniciadaEm)}` : ''}</p>
               </div>
@@ -4876,6 +4898,217 @@
           <tbody>${entradas.map(([nome, d]) => `<tr class="border-b hover:bg-slate-50"><td class="py-2 px-3 font-bold text-slate-800">${nome}</td><td class="py-2 px-3 text-center font-semibold text-conecta-green">${d.concluidas}</td><td class="py-2 px-3 text-center text-amber-500 font-semibold">${d.abertas}</td><td class="py-2 px-3 text-right font-medium text-blue-500">${d.qtdCampo ? formatarDuracaoMs(d.somaCampo / d.qtdCampo) : '--'}</td><td class="py-2 px-3 text-right font-medium text-slate-700">${d.qtdCiclo ? formatarDuracaoMs(d.somaCiclo / d.qtdCiclo) : '--'}</td></tr>`).join('')}</tbody>
         </table>` : '<p class="text-xs text-slate-400">Nenhuma OS registrada para gerar estatísticas.</p>';
     }
+
+    function classificarOrigemFinanceiro(f) {
+      if (!f) return { chave: 'avulso', rotulo: 'Avulso / Fixo', classe: 'bg-slate-100 text-slate-700' };
+      const orig = String(f.origemTipo || '').toLowerCase();
+      const idStr = String(f.id || '').toLowerCase();
+      if (orig === 'contrato_manutencao' || f.contratoClienteId || idStr.startsWith('cont_')) {
+        return { chave: 'contrato_manutencao', rotulo: 'Contrato', classe: 'bg-emerald-500/15 text-conecta-emerald' };
+      }
+      if (orig === 'comissao_os' || idStr.startsWith('com_')) {
+        return { chave: 'comissao_os', rotulo: 'Comissão OS', classe: 'bg-amber-500/15 text-amber-600' };
+      }
+      if (orig === 'os' || orig === 'ordem_servico' || f.origemId || idStr.startsWith('fin_os_')) {
+        return { chave: 'os_servico', rotulo: 'Ordem de Serviço', classe: 'bg-blue-500/15 text-blue-600' };
+      }
+      return { chave: 'avulso', rotulo: 'Avulso / Fixo', classe: 'bg-slate-100 text-slate-700' };
+    }
+
+    function obterAlertaGargaloOS(o) {
+      if (!o || o.status === 'concluida') return null;
+      const hojeStr = new Date().toISOString().split('T')[0];
+      const agendVencida = !!(o.dataAgendamento && o.dataAgendamento < hojeStr);
+      const refAtual = o.atualizadoEm || o.criadaEm;
+      let diasSemAtualizacao = 0;
+      if (refAtual) {
+        const ms = new Date().getTime() - new Date(refAtual).getTime();
+        if (ms > 0) diasSemAtualizacao = Math.floor(ms / 86400000);
+      }
+      const paradaHaDias = diasSemAtualizacao >= 3;
+      if (!agendVencida && !paradaHaDias) return null;
+      const motivos = [];
+      if (agendVencida) motivos.push(`Agendamento vencido (${formatarDataBR(o.dataAgendamento)})`);
+      if (paradaHaDias) motivos.push(`Sem atualização há ${diasSemAtualizacao}d`);
+      return {
+        texto: motivos.join(' • '),
+        classe: agendVencida
+          ? 'bg-rose-500/15 text-rose-600 border border-rose-400/40'
+          : 'bg-amber-500/15 text-amber-700 border border-amber-400/40'
+      };
+    }
+
+
+    function obterClientesPreventivaProximos30d() {
+      const limite = new Date();
+      limite.setDate(limite.getDate() + 30);
+      const limiteStr = limite.toISOString().split('T')[0];
+      return (state.clientes || [])
+        .filter(c => c.proximaPreventiva && c.proximaPreventiva <= limiteStr)
+        .sort((a, b) => (a.proximaPreventiva || '').localeCompare(b.proximaPreventiva || ''));
+    }
+
+    function obterResumoOSTecnicos() {
+      const porTecnico = {};
+      (state.os || []).forEach(o => {
+        const tec = (o.tecnico || 'SEM TÉCNICO').toUpperCase();
+        if (!porTecnico[tec]) porTecnico[tec] = { tecnico: tec, total: 0, abertas: 0, concluidas: 0, valorTotal: 0 };
+        porTecnico[tec].total++;
+        if (o.status === 'concluida') porTecnico[tec].concluidas++;
+        else porTecnico[tec].abertas++;
+        porTecnico[tec].valorTotal += Number(o.valorTotal || 0);
+      });
+      return Object.values(porTecnico).sort((a, b) => b.concluidas - a.concluidas || b.total - a.total);
+    }
+
+    function baixarArquivoCSV(nomeArquivo, linhas) {
+      const csvContent = '﻿' + linhas.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(';')).join('
+');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 5000);
+    }
+
+    window.exportarPreventivasRelatorio = async (formato = 'csv') => {
+      const lista = obterClientesPreventivaProximos30d();
+      if (!lista.length) {
+        showToast('Nenhuma preventiva nos próximos 30 dias para exportar.', 'warning');
+        return;
+      }
+      const hojeIso = new Date().toISOString().split('T')[0];
+      if (formato === 'csv') {
+        const rows = [
+          ['Cliente', 'Telefone', 'Endereço', 'Próxima Preventiva', 'Última Preventiva', 'Equipamentos'],
+          ...lista.map(c => [
+            c.nome || '',
+            formatarTelefone(c.telefone || ''),
+            c.endereco || '',
+            formatarDataBR(c.proximaPreventiva),
+            formatarDataBR(c.ultimaPreventiva),
+            c.equipamentos || ''
+          ])
+        ];
+        baixarArquivoCSV(`preventivas_30d_${hojeIso}.csv`, rows);
+        showToast('Relatório de preventivas em CSV exportado!', 'success');
+        return;
+      }
+
+      setLoading(true, 'Gerando PDF de preventivas...');
+      try {
+        const secoesHtml = [
+          `<table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+            <thead>
+              <tr style="background: #006837; color: #ffffff; text-align: left;">
+                <th style="padding: 7px 6px;">Cliente</th>
+                <th style="padding: 7px 6px;">Telefone</th>
+                <th style="padding: 7px 6px;">Próxima Preventiva</th>
+                <th style="padding: 7px 6px;">Equipamentos / Base</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lista.map(c => `
+                <tr style="border-bottom: 1px solid #cbd5e1;">
+                  <td style="padding: 7px 6px; font-weight: 700;">${c.nome || '-'}</td>
+                  <td style="padding: 7px 6px;">${formatarTelefone(c.telefone || '') || '-'}</td>
+                  <td style="padding: 7px 6px; font-weight: 700; color: #b45309;">${formatarDataBR(c.proximaPreventiva)}</td>
+                  <td style="padding: 7px 6px;">${c.equipamentos || '-'}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`
+        ];
+        const { blob, nomeArquivo } = await gerarPDFDocumentoComCabecalho({
+          tituloDocumento: 'PREVENTIVAS (30 DIAS)',
+          subtituloDocumento: `${lista.length} cliente(s) com preventiva próxima`,
+          secoesHtml,
+          nomeArquivo: `preventivas_30d_${hojeIso}.pdf`
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nomeArquivo;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('Relatório de preventivas em PDF gerado!', 'success');
+      } catch (err) {
+        showToast('Erro ao gerar PDF de preventivas: ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    window.exportarOSTecnicosRelatorio = async (formato = 'csv') => {
+      const lista = obterResumoOSTecnicos();
+      if (!lista.length) {
+        showToast('Nenhuma OS registrada para exportar por técnico.', 'warning');
+        return;
+      }
+      const hojeIso = new Date().toISOString().split('T')[0];
+      if (formato === 'csv') {
+        const rows = [
+          ['Técnico', 'Total de OS', 'Concluídas', 'Em Aberto', 'Valor Total (R$)'],
+          ...lista.map(t => [
+            t.tecnico,
+            t.total,
+            t.concluidas,
+            t.abertas,
+            Number(t.valorTotal || 0).toFixed(2).replace('.', ',')
+          ])
+        ];
+        baixarArquivoCSV(`os_por_tecnico_${hojeIso}.csv`, rows);
+        showToast('Relatório de OS por técnico em CSV exportado!', 'success');
+        return;
+      }
+
+      setLoading(true, 'Gerando PDF de OS por técnico...');
+      try {
+        const totalGeral = lista.reduce((a, b) => a + Number(b.valorTotal || 0), 0);
+        const secoesHtml = [
+          `<table style="width: 100%; border-collapse: collapse; font-size: 11.5px;">
+            <thead>
+              <tr style="background: #006837; color: #ffffff; text-align: left;">
+                <th style="padding: 7px 6px;">Técnico</th>
+                <th style="padding: 7px 6px; text-align: center;">Total OS</th>
+                <th style="padding: 7px 6px; text-align: center;">Concluídas</th>
+                <th style="padding: 7px 6px; text-align: center;">Em Aberto</th>
+                <th style="padding: 7px 6px; text-align: right;">Valor Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${lista.map(t => `
+                <tr style="border-bottom: 1px solid #cbd5e1;">
+                  <td style="padding: 7px 6px; font-weight: 700;">${t.tecnico}</td>
+                  <td style="padding: 7px 6px; text-align: center;">${t.total}</td>
+                  <td style="padding: 7px 6px; text-align: center; font-weight: 700; color: #006837;">${t.concluidas}</td>
+                  <td style="padding: 7px 6px; text-align: center; color: #b45309;">${t.abertas}</td>
+                  <td style="padding: 7px 6px; text-align: right; font-weight: 700;">${formatBRL(t.valorTotal)}</td>
+                </tr>`).join('')}
+            </tbody>
+          </table>`
+        ];
+        const { blob, nomeArquivo } = await gerarPDFDocumentoComCabecalho({
+          tituloDocumento: 'OS POR TÉCNICO',
+          subtituloDocumento: `Prestação de contas e produtividade`,
+          secoesHtml,
+          totalDestaque: `Valor Total das OSs: ${formatBRL(totalGeral)}`,
+          nomeArquivo: `os_por_tecnico_${hojeIso}.pdf`
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = nomeArquivo;
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast('Relatório de OS por técnico em PDF gerado!', 'success');
+      } catch (err) {
+        showToast('Erro ao gerar PDF por técnico: ' + err.message, 'error');
+      } finally {
+        setLoading(false);
+      }
+    };
 
     // =========================================================================
     // 9. MÓDULO CLIENTES (CEP/VIACEP + HISTÓRICO COMPLETO + EXCLUIR)
@@ -7346,7 +7579,9 @@
       const qFin = (document.getElementById('busca-financeiro')?.value || '').trim().toLowerCase();
       const lista = porData
         .filter(f => {
-          if (fTipo !== 'todos' && f.tipo !== fTipo) return false;
+          const fOrigem = document.getElementById('filtro-fin-origem')?.value || 'todos';
+        if (fTipo !== 'todos' && f.tipo !== fTipo) return false;
+        if (fOrigem !== 'todos' && classificarOrigemFinanceiro(f).chave !== fOrigem) return false;
           if (fStatus !== 'todos' && f.status !== fStatus) return false;
           if (qFin) {
             const alvoTxt = `${f.descricao || ''} ${f.fornecedorNome || ''} ${obterNomeContaPlano(f.planoContaId, f.tipo)}`.toLowerCase();
@@ -7366,6 +7601,7 @@
             <div class="flex flex-wrap justify-between items-center gap-2 px-4 py-3.5 border-b text-sm hover:bg-slate-50/70 transition">
               <div>
                 <span class="font-semibold text-slate-800">${f.descricao}</span>
+                <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold ${classificarOrigemFinanceiro(f).classe}">${classificarOrigemFinanceiro(f).rotulo}</span>
                 ${f.baixaParcial ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 font-bold">Parcial (de ${formatBRL(f.valorOriginalLote || f.valor)})</span>` : ''}
                 ${f.parcialDeId ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">Saldo Restante</span>` : ''}
                 ${f.fornecedorNome ? `<span class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${f.fornecedorNome}</span>` : ''}
