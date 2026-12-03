@@ -2878,10 +2878,17 @@
           <label id="baixa-fin-conta-label" class="block font-semibold text-slate-700 mb-1">Subgrupo / Conta (Nível 2 - Plano de Contas) *</label>
           <select id="baixa-fin-conta" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold"></select>
         </div>
-        <div>
-          <label id="baixa-fin-data-label" class="block font-semibold text-slate-700 mb-1">Data da Baixa *</label>
-          <input id="baixa-fin-data" type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold" />
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label id="baixa-fin-data-label" class="block font-semibold text-slate-700 mb-1">Data da Baixa *</label>
+            <input id="baixa-fin-data" type="date" required class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-semibold" />
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 mb-1">Valor Pago Agora (R$) *</label>
+            <input id="baixa-fin-valor" type="number" step="0.01" min="0.01" required oninput="atualizarPreviewBaixaParcial()" class="w-full border border-slate-300 rounded-xl px-3 py-2.5 text-sm font-bold" />
+          </div>
         </div>
+        <div id="baixa-fin-parcial-info" class="hidden text-xs rounded-xl px-3 py-2 border font-semibold"></div>
         <div class="flex justify-end gap-2 pt-1">
           <button type="button" onclick="fecharModal('modal-baixa-financeiro')" class="px-4 py-2 rounded-xl border text-slate-600 font-semibold">Cancelar</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-conecta-green hover:bg-conecta-emerald text-white font-semibold shadow-sm">Confirmar Baixa</button>
@@ -6838,6 +6845,35 @@
       popularSelectPlanoContas('baixa-fin-conta', grp, '');
     };
 
+    window.atualizarPreviewBaixaParcial = () => {
+      const id = document.getElementById('baixa-fin-id')?.value;
+      const f = (state.financeiro || []).find(x => x.id === id);
+      const infoEl = document.getElementById('baixa-fin-parcial-info');
+      const valInput = document.getElementById('baixa-fin-valor');
+      if (!f || !infoEl || !valInput) return;
+
+      const valorTotal = Number(f.valor || 0);
+      const valorPago = Number(valInput.value || 0);
+      const restante = Number((valorTotal - valorPago).toFixed(2));
+
+      if (valorPago <= 0 || valorPago > valorTotal + 0.009) {
+        infoEl.className = 'text-xs rounded-xl px-3 py-2 border border-rose-300 bg-rose-50 text-rose-700 font-semibold';
+        infoEl.textContent = `O valor deve ser maior que R$ 0,00 e até ${formatBRL(valorTotal)}.`;
+        infoEl.classList.remove('hidden');
+        return;
+      }
+
+      if (restante > 0.009) {
+        infoEl.className = 'text-xs rounded-xl px-3 py-2 border border-amber-300 bg-amber-50 text-amber-900 font-semibold';
+        infoEl.innerHTML = `Baixa Parcial: será quitado <strong>${formatBRL(valorPago)}</strong> agora e mantido <strong>${formatBRL(restante)}</strong> em aberto (pendente).`;
+        infoEl.classList.remove('hidden');
+      } else {
+        infoEl.className = 'text-xs rounded-xl px-3 py-2 border border-emerald-200 bg-emerald-50 text-conecta-emerald font-semibold';
+        infoEl.textContent = 'Quitação total do lançamento.';
+        infoEl.classList.remove('hidden');
+      }
+    };
+
     window.darBaixaFinanceiro = async (id) => {
       const f = state.financeiro.find(x => x.id === id);
       if (!f) return;
@@ -6855,21 +6891,29 @@
       document.getElementById('baixa-fin-data-label').textContent = 'Data da Baixa *';
       document.getElementById('baixa-fin-resumo').innerHTML = `
         <p class="font-bold text-slate-800">${f.descricao}</p>
-        <p>${tipoLabel} • Valor: <strong>${formatBRL(f.valor)}</strong></p>
+        <p>${tipoLabel} • Valor Total: <strong>${formatBRL(f.valor)}</strong></p>
         <p>Vencimento: <strong>${formatarDataBR(f.vencimento)}</strong>${f.dataPrevistaPagamento ? ' • Previsto: <strong>' + formatarDataBR(f.dataPrevistaPagamento) + '</strong>' : ''}</p>
       `;
       document.getElementById('baixa-fin-data').value = f.dataPrevistaPagamento || new Date().toISOString().split('T')[0];
+      const inputValor = document.getElementById('baixa-fin-valor');
+      if (inputValor) {
+        inputValor.max = Number(f.valor || 0).toFixed(2);
+        inputValor.value = Number(f.valor || 0).toFixed(2);
+      }
+      atualizarPreviewBaixaParcial();
       abrirModal('modal-baixa-financeiro');
     };
 
     window.confirmarBaixaFinanceiro = async (e) => {
       e.preventDefault();
       const id = document.getElementById('baixa-fin-id').value;
+      const f = (state.financeiro || []).find(x => x.id === id);
       const grupoSel = document.getElementById('baixa-fin-grupo').value;
       const planoContaId = document.getElementById('baixa-fin-conta').value;
       const dataBaixa = document.getElementById('baixa-fin-data').value;
+      const valorInformado = Number(document.getElementById('baixa-fin-valor')?.value || (f ? f.valor : 0));
 
-      if (!id || !grupoSel || (grupoSel !== 'receita' && grupoSel !== 'despesa')) {
+      if (!id || !f || !grupoSel || (grupoSel !== 'receita' && grupoSel !== 'despesa')) {
         showToast("Informe a qual Grupo (Receita ou Despesa) pertence o lançamento para concluir a baixa.", 'warning');
         return;
       }
@@ -6880,13 +6924,30 @@
         return;
       }
       if (!dataBaixa) { showToast("Informe a data de pagamento.", 'warning'); return; }
+
+      const valorOriginal = Number(f.valor || 0);
+      if (valorInformado <= 0 || valorInformado > valorOriginal + 0.009) {
+        showToast(`Informe um valor válido entre R$ 0,01 e ${formatBRL(valorOriginal)}.`, 'warning');
+        return;
+      }
+
+      const valorPago = Number(valorInformado.toFixed(2));
+      const saldoRestante = Number((valorOriginal - valorPago).toFixed(2));
+      const ehParcial = saldoRestante > 0.009;
       const planoContaNome = obterNomeContaPlano(planoContaId, grupoSel);
+      const descLimpa = String(f.descricao || '').replace(/\s*\(Saldo Restante\)\s*$/i, '').trim();
+
       try {
         await salvarDocumento('financeiro', id, {
+          descricao: ehParcial ? `${descLimpa} (Baixa Parcial)` : f.descricao,
           status: 'pago',
           tipo: grupoSel,
           planoContaId,
           planoContaNome,
+          valor: valorPago,
+          valorOriginalLote: ehParcial ? valorOriginal : (f.valorOriginalLote || valorOriginal),
+          baixaParcial: ehParcial,
+          saldoRestanteGerado: ehParcial ? saldoRestante : 0,
           dataPagamento: dataBaixa,
           dataBaixa: dataBaixa,
           baixadoPor: state.usuarioAtual?.nome || '',
@@ -6894,8 +6955,42 @@
           baixaRemovidaPor: '',
           justificativaExclusaoBaixa: ''
         });
+
+        if (ehParcial) {
+          const novoIdRestante = `fin_rest_${Date.now()}`;
+          await salvarDocumento('financeiro', novoIdRestante, {
+            descricao: `${descLimpa} (Saldo Restante)`,
+            tipo: grupoSel,
+            planoContaId,
+            planoContaNome,
+            fornecedorId: f.fornecedorId || null,
+            fornecedorNome: f.fornecedorNome || '',
+            clienteId: f.clienteId || null,
+            clienteNome: f.clienteNome || '',
+            clienteTelefone: f.clienteTelefone || '',
+            origemId: f.origemId || null,
+            origemTipo: f.origemTipo || 'saldo_parcial',
+            contratoClienteId: f.contratoClienteId || null,
+            parcelaNumero: f.parcelaNumero || null,
+            parcelaTotal: f.parcelaTotal || null,
+            valor: saldoRestante,
+            valorOriginalLote: f.valorOriginalLote || valorOriginal,
+            parcialDeId: id,
+            vencimento: f.vencimento,
+            dataPrevistaPagamento: f.dataPrevistaPagamento || f.vencimento,
+            status: 'pendente',
+            criadoPor: state.usuarioAtual?.nome || '',
+            atualizadoPor: state.usuarioAtual?.nome || '',
+            atualizadoEm: new Date().toISOString()
+          });
+        }
+
         fecharModal('modal-baixa-financeiro');
-        showToast(`Baixa registrada em ${formatarDataBR(dataBaixa)}!`, 'success');
+        if (ehParcial) {
+          showToast(`Baixa parcial de ${formatBRL(valorPago)} registrada! Saldo restante de ${formatBRL(saldoRestante)} mantido pendente.`, 'success');
+        } else {
+          showToast(`Baixa registrada em ${formatarDataBR(dataBaixa)}!`, 'success');
+        }
       } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao registrar baixa.', 'error'); }
     };
 
@@ -7197,6 +7292,8 @@
             <div class="flex flex-wrap justify-between items-center gap-2 px-4 py-3.5 border-b text-sm hover:bg-slate-50/70 transition">
               <div>
                 <span class="font-semibold text-slate-800">${f.descricao}</span>
+                ${f.baixaParcial ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 font-bold">Parcial (de ${formatBRL(f.valorOriginalLote || f.valor)})</span>` : ''}
+                ${f.parcialDeId ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">Saldo Restante</span>` : ''}
                 ${f.fornecedorNome ? `<span class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${f.fornecedorNome}</span>` : ''}
                 <p class="text-xs text-slate-400 mt-0.5">
                   Conta: <strong class="text-slate-600">${obterNomeContaPlano(f.planoContaId, f.tipo)}</strong> • Vencimento: <strong>${formatarDataBR(f.vencimento)}</strong>${dataPrevTexto} • Status: <strong class="${ehPago ? 'text-conecta-green' : 'text-amber-500'}">${(f.status || 'pendente').toUpperCase()}</strong>
