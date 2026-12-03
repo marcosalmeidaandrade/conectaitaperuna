@@ -4331,6 +4331,74 @@
       }
     };
 
+    async function conferirChecklistVisualPDF(tipoDoc, docObj) {
+      if (!docObj) return true;
+      if (tipoDoc === 'os') {
+        const qtdAntes = Array.isArray(docObj.fotosAntes) ? docObj.fotosAntes.length : 0;
+        const qtdDepois = Array.isArray(docObj.fotosDepois) ? docObj.fotosDepois.length : 0;
+        const qtdRecibo = Array.isArray(docObj.fotosRecibo) ? docObj.fotosRecibo.length : 0;
+        const temAssinatura = !!(docObj.assinatura && String(docObj.assinatura).trim());
+        const temValor = Number(docObj.valorTotal || 0) > 0;
+
+        const itens = [
+          `${qtdAntes > 0 ? '✓' : '•'} Fotos ANTES: ${qtdAntes > 0 ? qtdAntes + ' foto(s)' : 'Pendente'}`,
+          `${qtdDepois > 0 ? '✓' : '•'} Fotos DEPOIS: ${qtdDepois > 0 ? qtdDepois + ' foto(s)' : 'Pendente'}`,
+          `${qtdRecibo > 0 ? '✓' : '•'} Recibo / Aceite: ${qtdRecibo > 0 ? 'Anexado' : 'Pendente'}`,
+          `${temAssinatura ? '✓' : '•'} Assinatura do cliente: ${temAssinatura ? 'Assinado' : 'Pendente'}`,
+          `${temValor ? '✓' : '•'} Valor preenchido: ${temValor ? formatBRL(docObj.valorTotal) : 'Não preenchido (R$ 0,00)'}`
+        ];
+
+        const pendencias = [];
+        if (!qtdAntes) pendencias.push('Fotos ANTES');
+        if (!qtdDepois) pendencias.push('Fotos DEPOIS');
+        if (!qtdRecibo) pendencias.push('Recibo/Aceite');
+        if (!temAssinatura) pendencias.push('Assinatura');
+        if (!temValor) pendencias.push('Valor');
+
+        const aviso = pendencias.length
+          ? `Aviso: pendente(s) ${pendencias.join(', ')}. Deseja gerar o PDF mesmo assim?`
+          : 'Tudo conferido e completo para emissão do PDF.';
+
+        return await confirmarAcao({
+          titulo: `Checklist da ${docObj.numero || 'OS'} antes do PDF`,
+          mensagem: `${itens.join('\n')}\n\n${aviso}`,
+          textoConfirmar: 'Gerar PDF'
+        });
+      }
+
+      if (tipoDoc === 'orcamento') {
+        const qtdFotos = Array.isArray(docObj.fotos) ? docObj.fotos.length : 0;
+        const qtdItens = Array.isArray(docObj.itens) ? docObj.itens.filter(i => i && i.descricao).length : 0;
+        const temValor = Number(docObj.valorTotal || 0) > 0;
+        const temValidade = !!(docObj.validade && String(docObj.validade).trim());
+
+        const itens = [
+          `${qtdFotos > 0 ? '✓' : '•'} Fotos do local: ${qtdFotos > 0 ? qtdFotos + ' foto(s)' : 'Pendente'}`,
+          `${qtdItens > 0 ? '✓' : '•'} Itens no orçamento: ${qtdItens > 0 ? qtdItens + ' item(ns)' : 'Pendente'}`,
+          `${temValidade ? '✓' : '•'} Validade: ${temValidade ? formatarDataBR(docObj.validade) : 'Pendente'}`,
+          `${temValor ? '✓' : '•'} Valor preenchido: ${temValor ? formatBRL(docObj.valorTotal) : 'Não preenchido (R$ 0,00)'}`
+        ];
+
+        const pendencias = [];
+        if (!qtdFotos) pendencias.push('Fotos');
+        if (!qtdItens) pendencias.push('Itens');
+        if (!temValidade) pendencias.push('Validade');
+        if (!temValor) pendencias.push('Valor');
+
+        const aviso = pendencias.length
+          ? `Aviso: pendente(s) ${pendencias.join(', ')}. Deseja gerar o PDF mesmo assim?`
+          : 'Tudo conferido e completo para emissão do PDF.';
+
+        return await confirmarAcao({
+          titulo: `Checklist do ${docObj.numero || 'Orçamento'} antes do PDF`,
+          mensagem: `${itens.join('\n')}\n\n${aviso}`,
+          textoConfirmar: 'Gerar PDF'
+        });
+      }
+
+      return true;
+    }
+
     async function gerarPDFDocumentoComCabecalho({ tituloDocumento = 'DOCUMENTO', subtituloDocumento = '', clienteNome = '', clienteTelefone = '', clienteEndereco = '', secoesHtml = [], totalDestaque = '', nomeArquivo = 'documento.pdf' }) {
       const logoSrc = document.getElementById('header-logo')?.src || './somentelogo.png';
       const logoDataUrl = await imagemParaDataURL(logoSrc);
@@ -4600,6 +4668,7 @@
     window.enviarProtocoloOSWhatsApp = async (osId) => {
       const o = state.os.find(x => x.id === osId);
       if (!o) return;
+      if (!(await conferirChecklistVisualPDF('os', o))) return;
       const clienteObj = state.clientes.find(c => c.id === o.clienteId);
       const tel = (o.clienteTelefone || clienteObj?.telefone || '').replace(/\D/g, '');
       const end = o.clienteEndereco || clienteObj?.endereco || '';
@@ -4705,6 +4774,7 @@
     window.enviarCobrancaOSWhatsApp = async (osId) => {
       const o = state.os.find(x => x.id === osId);
       if (!o) return;
+      if (!(await conferirChecklistVisualPDF('os', o))) return;
       const clienteObj = state.clientes.find(c => c.id === o.clienteId);
       const tel = (o.clienteTelefone || clienteObj?.telefone || '').replace(/\D/g, '');
       const end = o.clienteEndereco || clienteObj?.endereco || '';
@@ -5637,6 +5707,7 @@
     window.baixarPDFOrcamento = async (id) => {
       const o = state.orcamentos.find(x => x.id === id);
       if (!o) return;
+      if (!(await conferirChecklistVisualPDF('orcamento', o))) return;
       setLoading(true, `Gerando ${o.numero}.pdf...`);
       try {
         const blob = await gerarPDFOrcamentoBlob(o);
@@ -5651,6 +5722,7 @@
     window.enviarOrcamentoWhatsApp = async (id) => {
       const o = state.orcamentos.find(x => x.id === id);
       if (!o) return;
+      if (!(await conferirChecklistVisualPDF('orcamento', o))) return;
       const texto = `Olá ${o.clienteNome}, segue o orçamento ${o.numero} da ${state.config.nome} no valor de ${formatBRL(o.valorTotal)}. Validade: ${formatarDataBR(o.validade)}.`;
       setLoading(true, `Preparando ${o.numero}.pdf para WhatsApp...`);
       try {
@@ -6533,6 +6605,7 @@
       }
       const o = state.os.find(x => x.id === osId);
       if (!o) return;
+      if (!(await conferirChecklistVisualPDF('os', o))) return;
       if (!osPossuiFinanceiroCliente(o)) {
         showToast('O recibo só pode ser gerado quando houver geração de financeiro para o cliente.', 'warning');
         return;
@@ -6647,6 +6720,7 @@
     window.imprimirOS = async (id) => {
       const o = state.os.find(x => x.id === id);
       if (!o) return;
+      if (!(await conferirChecklistVisualPDF('os', o))) return;
       setLoading(true, `Gerando ${o.numero}.pdf...`);
       const fotosBloco = (titulo, lista) => (lista && lista.length) ? `
         <div style="margin-top: 14px;">
