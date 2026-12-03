@@ -1756,11 +1756,14 @@
         <div id="os-cards-status" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         <div id="os-cards-categoria" class="grid grid-cols-3 gap-2.5"></div>
         <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <label class="font-bold text-slate-700">Filtrar por Técnico:</label>
-          <select id="filtro-os-tecnico" onchange="renderOS()" class="border rounded-lg px-3 py-1.5 text-xs font-semibold">
-            <option value="todos">Todos os Técnicos</option>
-          </select>
-        </div>
+          <input id="busca-os" oninput="renderOS()" type="text" placeholder="Buscar por nº da OS, cliente, técnico ou relato..." class="flex-1 min-w-[210px] border rounded-lg px-3 py-1.5 text-xs" />
+          <div class="flex items-center gap-2">
+            <label class="font-bold text-slate-700">Técnico:</label>
+            <select id="filtro-os-tecnico" onchange="renderOS()" class="border rounded-lg px-3 py-1.5 text-xs font-semibold">
+              <option value="todos">Todos os Técnicos</option>
+            </select>
+          </div>
+        </div></div>
       </div>
 
       <div id="lista-os" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -1778,6 +1781,9 @@
       <div>
         <input type="hidden" id="filtro-orc-status" value="todos" />
         <div id="orc-cards-status" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+        <div class="bg-white p-3 rounded-xl border border-slate-200 mt-3">
+          <input id="busca-orcamento" oninput="renderOrcamentos()" type="text" placeholder="Buscar por nº do orçamento, cliente ou item..." class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+        </div>
       </div>
 
       <div id="lista-orcamentos" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
@@ -3164,6 +3170,64 @@
     // 3. UTILITÁRIOS DE FORMATAÇÃO E MÁSCARAS
     // =========================================================================
     const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    function montarResumoCurtoOS(o) {
+      const cli = (state.clientes || []).find(c => c.id === o.clienteId) || {};
+      const end = o.clienteEndereco || cli.endereco || '';
+      const linhas = [
+        `*${state.config.nome || 'CONECTA'}* — *${o.numero}*`,
+        `Cliente: ${o.clienteNome || '-'}` ,
+        `Área: ${o.categoria === 'climatizacao' ? 'Climatização' : 'Segurança / CFTV'}` ,
+        `Data: ${formatarDataBR(o.dataAgendamento)}` ,
+        `Status: ${(o.status || 'agendada').replace('_', ' ').toUpperCase()}` ,
+        o.tecnico ? `Técnico: ${o.tecnico}` : '',
+        o.garantiaAte ? `Garantia até: ${formatarDataBR(o.garantiaAte)}` : '',
+        Number(o.valorTotal || 0) > 0 ? `Valor: *${formatBRL(o.valorTotal)}*` : '',
+        end ? `Local: ${end}` : ''
+      ].filter(Boolean);
+      return linhas.join('\n');
+    }
+
+    function montarResumoCurtoOrcamento(o) {
+      const linhas = [
+        `*${state.config.nome || 'CONECTA'}* — *${o.numero}*`,
+        `Cliente: ${o.clienteNome || '-'}` ,
+        `Área: ${o.categoria === 'climatizacao' ? 'Climatização' : 'Segurança / CFTV'}` ,
+        `Validade: ${formatarDataBR(o.validade)}` ,
+        `Valor Total: *${formatBRL(o.valorTotal || 0)}*`,
+        o.obs ? `Obs.: ${o.obs}` : ''
+      ].filter(Boolean);
+      return linhas.join('\n');
+    }
+
+    window.enviarResumoCurtoOSWhatsApp = async (osId) => {
+      const o = (state.os || []).find(x => x.id === osId);
+      if (!o) return;
+      const cli = (state.clientes || []).find(c => c.id === o.clienteId) || {};
+      const tel = (o.clienteTelefone || cli.telefone || '').replace(/\D/g, '');
+      const numeroE164 = tel ? (tel.startsWith('55') ? tel : '55' + tel) : '';
+      const texto = montarResumoCurtoOS(o);
+      await copiarTextoParaClipboard(texto);
+      const url = ehSmartphoneOuTablet()
+        ? (numeroE164 ? `https://wa.me/${numeroE164}?text=${encodeURIComponent(texto)}` : `https://wa.me/?text=${encodeURIComponent(texto)}`)
+        : (numeroE164 ? `https://web.whatsapp.com/send?phone=${numeroE164}&text=${encodeURIComponent(texto)}` : `https://web.whatsapp.com/send?text=${encodeURIComponent(texto)}`);
+      window.open(url, '_blank');
+      showToast(`Resumo da ${o.numero} copiado e enviado para o WhatsApp!`, 'success');
+    };
+
+    window.enviarResumoCurtoOrcamentoWhatsApp = async (orcId) => {
+      const o = (state.orcamentos || []).find(x => x.id === orcId);
+      if (!o) return;
+      const tel = (o.clienteTelefone || '').replace(/\D/g, '');
+      const numeroE164 = tel ? (tel.startsWith('55') ? tel : '55' + tel) : '';
+      const texto = montarResumoCurtoOrcamento(o);
+      await copiarTextoParaClipboard(texto);
+      const url = ehSmartphoneOuTablet()
+        ? (numeroE164 ? `https://wa.me/${numeroE164}?text=${encodeURIComponent(texto)}` : `https://wa.me/?text=${encodeURIComponent(texto)}`)
+        : (numeroE164 ? `https://web.whatsapp.com/send?phone=${numeroE164}&text=${encodeURIComponent(texto)}` : `https://web.whatsapp.com/send?text=${encodeURIComponent(texto)}`);
+      window.open(url, '_blank');
+      showToast(`Resumo do ${o.numero} copiado e enviado para o WhatsApp!`, 'success');
+    };
+
     function slugArquivo(texto, fallback = 'cliente') {
       const limpo = String(texto || '')
         .normalize('NFD')
@@ -5639,7 +5703,16 @@
         ].join('');
       }
 
-      const lista = state.orcamentos.filter(o => filtro === 'todos' || o.status === filtro);
+      const qOrc = (document.getElementById('busca-orcamento')?.value || '').trim().toLowerCase();
+      const lista = state.orcamentos.filter(o => {
+        if (filtro !== 'todos' && o.status !== filtro) return false;
+        if (qOrc) {
+          const itensTxt = (o.itens || []).map(i => i.descricao || '').join(' ');
+          const alvoTxt = `${o.numero || ''} ${o.clienteNome || ''} ${o.obs || ''} ${itensTxt}`.toLowerCase();
+          if (!alvoTxt.includes(qOrc)) return false;
+        }
+        return true;
+      });
       document.getElementById('lista-orcamentos').innerHTML = lista.map(o => {
         const hist = o.historicoStatus || {};
         const linhasHistorico = STATUS_ORDEM.filter(s => hist[s.chave]).map(s => `<div class="text-[11px] text-slate-600"><strong>${s.label}</strong> – ${hist[s.chave]}</div>`).join('');
@@ -5659,7 +5732,8 @@
             <span class="text-base font-extrabold">${formatBRL(o.valorTotal)}</span>
             <div class="flex flex-wrap gap-1.5">
               ${!o.osGeradaId && o.status !== 'recusado' ? `<button onclick="aprovarEGerarOS('${o.id}')" class="px-2.5 py-1.5 rounded bg-conecta-dark text-conecta-lime border border-conecta-green/40 font-semibold">Aprovar e Gerar OS</button>` : ''}
-              <button onclick="enviarOrcamentoWhatsApp('${o.id}')" class="px-2.5 py-1.5 rounded bg-emerald-50 text-conecta-emerald font-semibold">WhatsApp</button>
+              <button type="button" onclick="enviarResumoCurtoOrcamentoWhatsApp('${o.id}')" class="px-2.5 py-1.5 rounded bg-emerald-50 text-conecta-emerald font-semibold" title="Enviar resumo curto por WhatsApp">Resumo WA</button>
+              <button onclick="enviarOrcamentoWhatsApp('${o.id}')" class="px-2.5 py-1.5 rounded bg-emerald-50 text-conecta-emerald font-semibold">PDF WA</button>
               <button onclick="baixarPDFOrcamento('${o.id}')" class="px-2.5 py-1.5 rounded bg-slate-100 font-semibold">PDF</button>
               <button onclick="duplicarOrcamento('${o.id}')" class="px-2.5 py-1.5 rounded bg-slate-100 text-slate-700 font-semibold" title="Duplicar orçamento">Duplicar</button>
               <button onclick="abrirModalOrcamento('${o.id}')" class="px-2.5 py-1.5 rounded bg-conecta-green text-white font-semibold">Editar</button>
@@ -6510,7 +6584,18 @@
         ].join('');
       }
 
-      const filtradasBase = state.os.filter(o => (fStatus === 'todos' || o.status === fStatus) && (fCat === 'todos' || o.categoria === fCat));
+      const qOS = (document.getElementById('busca-os')?.value || '').trim().toLowerCase();
+      const fTec = document.getElementById('filtro-os-tecnico')?.value || 'todos';
+      const filtradasBase = state.os.filter(o => {
+        if (fStatus !== 'todos' && o.status !== fStatus) return false;
+        if (fCat !== 'todos' && o.categoria !== fCat) return false;
+        if (fTec !== 'todos' && (o.tecnico || '').toUpperCase() !== fTec.toUpperCase()) return false;
+        if (qOS) {
+          const alvoTxt = `${o.numero || ''} ${o.clienteNome || ''} ${o.tecnico || ''} ${o.relato || ''} ${o.laudo || ''}`.toLowerCase();
+          if (!alvoTxt.includes(qOS)) return false;
+        }
+        return true;
+      });
       if (state.osVisao === 'calendario') {
         renderCalendarioOS(filtradasBase);
       }
@@ -6543,6 +6628,7 @@
               ${state.perfil === 'admin' && !o.lancadoFinanceiro && o.valorTotal > 0 ? `<button onclick="lancarOSNoFinanceiro('${o.id}')" class="px-2.5 py-1 rounded bg-conecta-dark text-conecta-lime border border-conecta-green/40 font-semibold">Lançar Financeiro</button>` : ''}
               ${(state.perfil === 'admin' && osPossuiFinanceiroCliente(o)) ? `<button onclick="enviarOSConcluidaWhatsApp('${o.id}')" class="px-2.5 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-semibold">WhatsApp PDF</button>` : ''}
               <button onclick="imprimirOS('${o.id}')" class="px-2.5 py-1 rounded bg-slate-100 font-semibold">PDF</button>
+              <button type="button" onclick="enviarResumoCurtoOSWhatsApp('${o.id}')" class="px-2.5 py-1 rounded bg-emerald-50 text-conecta-emerald font-semibold" title="Enviar resumo curto por WhatsApp">Resumo WA</button>
               <button onclick="editarOS('${o.id}')" class="px-2.5 py-1 rounded bg-conecta-green text-white font-semibold">Editar</button>
               ${state.perfil === 'admin' ? `<button onclick="excluirRegistro('ordens_servico', '${o.id}', '${o.numero}')" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir OS">🗑</button>` : ''}
             </div>
