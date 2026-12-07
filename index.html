@@ -1853,9 +1853,19 @@
       </div>
 
       <div class="space-y-3">
-        <input type="hidden" id="filtro-fin-periodo" value="mes_atual" />
+        <input type="hidden" id="filtro-fin-area" value="todos" />
+        <input type="hidden" id="filtro-fin-periodo" value="todos" />
         <input type="hidden" id="filtro-fin-tipo" value="todos" />
         <input type="hidden" id="filtro-fin-status" value="todos" />
+
+        <!-- Filtro Geral por Área (Global por padrão ao entrar na aba) -->
+        <div class="period-group-box space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] font-extrabold uppercase tracking-wider text-conecta-emerald">Visão por Área (Filtro Geral)</span>
+            <span class="text-[10px] text-slate-400">Aplica em cards, plano de contas e lançamentos</span>
+          </div>
+          <div id="fin-cards-area" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+        </div>
 
         <!-- Linha 1: Grupo Unificado de Período (Mês Atual / Todos + Datas Início e Fim) -->
         <div class="period-group-box space-y-2">
@@ -3592,7 +3602,28 @@
         clientes: { colecao: 'clientes', chave: 'clientes', render: renderClientes },
         fornecedores: { colecao: 'fornecedores', chave: 'fornecedores', render: renderFornecedores },
         produtos: { colecao: 'produtos_kits', chave: 'produtos', render: renderProdutos },
-        financeiro: { colecao: 'financeiro', chave: 'financeiro', render: renderFinanceiro },
+        financeiro: {
+          colecao: 'financeiro',
+          chave: 'financeiro',
+          render: () => {
+            const elArea = document.getElementById('filtro-fin-area');
+            const elPer = document.getElementById('filtro-fin-periodo');
+            const elIni = document.getElementById('filtro-fin-inicio');
+            const elFim = document.getElementById('filtro-fin-fim');
+            if (elArea) elArea.value = 'todos';
+            if (elPer) elPer.value = 'todos';
+            if (elIni) elIni.value = '';
+            if (elFim) elFim.value = '';
+            Promise.all([
+              state.os.length ? Promise.resolve(state.os) : carregarColecao('ordens_servico').catch(() => []),
+              state.clientes.length ? Promise.resolve(state.clientes) : carregarColecao('clientes').catch(() => [])
+            ]).then(([osDocs, cliDocs]) => {
+              if (osDocs && osDocs.length) state.os = osDocs;
+              if (cliDocs && cliDocs.length) state.clientes = cliDocs;
+              renderFinanceiro();
+            });
+          }
+        },
         usuarios: { colecao: 'usuarios', chave: 'usuarios', render: renderUsuarios },
         comissao: { colecao: 'financeiro', chave: 'financeiro', render: renderComissoes }
       };
@@ -4421,7 +4452,7 @@
       return true;
     }
 
-    async function gerarPDFDocumentoComCabecalho({ tituloDocumento = 'DOCUMENTO', subtituloDocumento = '', clienteNome = '', clienteTelefone = '', clienteEndereco = '', secoesHtml = [], totalDestaque = '', nomeArquivo = 'documento.pdf' }) {
+async function gerarPDFDocumentoComCabecalho({ tituloDocumento = 'DOCUMENTO', subtituloDocumento = '', clienteNome = '', clienteTelefone = '', clienteEndereco = '', secoesHtml = [], totalDestaque = '', nomeArquivo = 'documento.pdf' }) {
       const logoSrc = document.getElementById('header-logo')?.src || './somentelogo.png';
       const logoDataUrl = await imagemParaDataURL(logoSrc);
       const logoHtml = logoDataUrl
@@ -4471,14 +4502,27 @@
           </div>
         </div>`;
 
+      // Renderiza fora da tela sem esconder com opacity:0 nem sobrepor o overlay mobile
       const host = document.createElement('div');
-      host.style.cssText = 'position: fixed; left: 0; top: 0; width: 710px; background: #ffffff; z-index: 9998; opacity: 1; pointer-events: none;';
+      host.style.cssText = 'position: fixed; left: -1200px; top: 0; width: 710px; background: #ffffff; z-index: 1; pointer-events: none;';
       host.innerHTML = htmlDoc;
       document.body.appendChild(host);
       const alvo = host.firstElementChild || host;
 
       try {
-        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 160))));
+        // Aguarda carregamento completo de quaisquer imagens dentro do container
+        const imgs = Array.from(alvo.querySelectorAll('img'));
+        await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => {
+          img.onload = res;
+          img.onerror = res;
+          setTimeout(res, 1500);
+        })));
+
+        await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 220))));
+
+        const rectWidth = Math.max(710, alvo.scrollWidth || alvo.offsetWidth || 710);
+        const rectHeight = Math.max(240, alvo.scrollHeight || alvo.offsetHeight || 240);
+
         const canvas = await html2canvas(alvo, {
           scale: 2,
           useCORS: true,
@@ -4486,11 +4530,23 @@
           backgroundColor: '#ffffff',
           scrollX: 0,
           scrollY: 0,
-          width: alvo.scrollWidth || 710,
-          height: alvo.scrollHeight || alvo.offsetHeight,
-          windowWidth: 760,
+          width: rectWidth,
+          height: rectHeight,
+          windowWidth: Math.max(window.innerWidth || 0, rectWidth + 60),
           logging: false
         });
+
+        // Fallback seguro caso html2canvas retorne canvas zerado em algum WebView mobile
+        if (!canvas || canvas.width === 0 || canvas.height === 0) {
+          const jsPDF = window.jspdf?.jsPDF || html2pdf?.jsPDF || window.jsPDF;
+          const pdfFallback = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+          pdfFallback.setFontSize(14);
+          pdfFallback.text(String(tituloDocumento || 'PROTOCOLO'), 14, 20);
+          pdfFallback.setFontSize(11);
+          if (clienteNome) pdfFallback.text(`Cliente: ${clienteNome}`, 14, 30);
+          if (totalDestaque) pdfFallback.text(String(totalDestaque), 14, 40);
+          return { blob: pdfFallback.output('blob'), nomeArquivo };
+        }
 
         const jsPDF = window.jspdf?.jsPDF || html2pdf?.jsPDF || window.jsPDF;
         const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
@@ -4500,7 +4556,7 @@
         const usableWidth = pageWidth - margin * 2;
         const usableHeight = pageHeight - margin * 2;
         const pxPerMm = canvas.width / usableWidth;
-        const pageHeightPx = Math.floor(usableHeight * pxPerMm);
+        const pageHeightPx = Math.max(1, Math.floor(usableHeight * pxPerMm));
 
         let renderedHeightPx = 0;
         let pageIndex = 0;
@@ -4516,20 +4572,25 @@
           ctx.drawImage(canvas, 0, renderedHeightPx, canvas.width, sliceHeightPx, 0, 0, canvas.width, sliceHeightPx);
 
           if (pageIndex > 0) pdf.addPage();
-          const sliceImgData = pageCanvas.toDataURL('image/jpeg', 0.95);
+          const sliceImgData = pageCanvas.toDataURL('image/jpeg', 0.92);
           pdf.addImage(sliceImgData, 'JPEG', margin, margin, usableWidth, sliceHeightPx / pxPerMm, undefined, 'FAST');
 
           renderedHeightPx += sliceHeightPx;
           pageIndex++;
         }
 
-        return { blob: pdf.output('blob'), nomeArquivo };
+        const blobFinal = pdf.output('blob');
+        if (!blobFinal || blobFinal.size < 500) {
+          throw new Error('PDF gerado vazio ou inválido.');
+        }
+
+        return { blob: blobFinal, nomeArquivo };
       } finally {
         host.remove();
       }
     }
 
-    function ehSmartphoneOuTablet() {
+function ehSmartphoneOuTablet() {
       const ua = navigator.userAgent || '';
       const isTouchMac = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
       return /Android|iPhone|iPad|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(ua) || isTouchMac;
@@ -7435,7 +7496,55 @@
         </div>`;
     }
 
+    function normalizarAreaStr(val) {
+      const s = String(val || '').toLowerCase().trim();
+      if (!s) return '';
+      if (s.includes('climat') || s.includes('ar-cond') || s.includes('ar cond') || s.includes('split')) return 'climatizacao';
+      if (s.includes('segur') || s.includes('cftv') || s.includes('camera') || s.includes('câmera') || s.includes('alarme') || s.includes('acesso')) return 'seguranca';
+      return '';
+    }
+
+    function classificarAreaFinanceiro(f) {
+      if (!f) return 'outros';
+      const direta = normalizarAreaStr(f.area || f.categoria);
+      if (direta) return direta;
+
+      if (f.origemId && Array.isArray(state.os)) {
+        const osVinc = state.os.find(o => o.id === f.origemId);
+        if (osVinc) {
+          const areaOS = normalizarAreaStr(osVinc.categoria || osVinc.area);
+          if (areaOS) return areaOS;
+        }
+      }
+
+      if (Array.isArray(state.clientes)) {
+        const cliVinc = f.contratoClienteId
+          ? state.clientes.find(c => c.id === f.contratoClienteId)
+          : state.clientes.find(c => (f.descricao || '').toLowerCase().includes((c.nome || '').toLowerCase()));
+        if (cliVinc) {
+          const areaCli = normalizarAreaStr(cliVinc.area || cliVinc.monitoramentoPlano || cliVinc.equipamentos);
+          if (areaCli) return areaCli;
+        }
+      }
+
+      const txt = `${f.descricao || ''} ${f.planoContaNome || ''} ${obterNomeContaPlano(f.planoContaId, f.tipo)}`.toLowerCase();
+      if (txt.includes('climat') || txt.includes('ar-cond') || txt.includes('ar cond') || txt.includes('split') || txt.includes('btu') || txt.includes('higien')) {
+        return 'climatizacao';
+      }
+      if (txt.includes('seguran') || txt.includes('cftv') || txt.includes('câmera') || txt.includes('camera') || txt.includes('alarme') || txt.includes('cerca') || txt.includes('acesso') || txt.includes('sdai') || txt.includes('interfone')) {
+        return 'seguranca';
+      }
+      return 'outros';
+    }
+
+    window.setFiltroFinArea = (area) => {
+      const el = document.getElementById('filtro-fin-area');
+      if (el) el.value = area || 'todos';
+      renderFinanceiro();
+    };
+
     window.renderFinanceiro = () => {
+      const fArea = document.getElementById('filtro-fin-area')?.value || 'todos';
       const fPeriodo = document.getElementById('filtro-fin-periodo').value;
       if (fPeriodo === 'mes_atual') garantirDatasMesAtualFinanceiro();
 
@@ -7444,10 +7553,26 @@
       const fTipo = document.getElementById('filtro-fin-tipo').value;
       const fStatus = document.getElementById('filtro-fin-status').value;
 
+      const baseArea = fArea === 'todos'
+        ? state.financeiro
+        : state.financeiro.filter(f => classificarAreaFinanceiro(f) === fArea);
+
       const somarDocs = (arr) => arr.reduce((acc, item) => acc + Number(item.valor || 0), 0);
       const mesAtual = obterIntervaloMesAtual();
-      const docsMesAtual = state.financeiro.filter(f => f.vencimento && f.vencimento >= mesAtual.ini && f.vencimento <= mesAtual.fim);
-      const docsTodosGeral = state.financeiro;
+      const docsMesAtual = baseArea.filter(f => f.vencimento && f.vencimento >= mesAtual.ini && f.vencimento <= mesAtual.fim);
+      const docsTodosGeral = baseArea;
+
+      const cardsArea = document.getElementById('fin-cards-area');
+      if (cardsArea) {
+        const cTodosArea = state.financeiro.length;
+        const cSegArea = state.financeiro.filter(f => classificarAreaFinanceiro(f) === 'seguranca').length;
+        const cClimArea = state.financeiro.filter(f => classificarAreaFinanceiro(f) === 'climatizacao').length;
+        cardsArea.innerHTML = [
+          cardFiltroHtml(fArea === 'todos', cTodosArea, 'TODOS', "setFiltroFinArea('todos')").replace('kpi-filter-card', 'kpi-filter-card period-mini-card'),
+          cardFiltroHtml(fArea === 'seguranca', cSegArea, 'Segurança/CFTV', "setFiltroFinArea('seguranca')").replace('kpi-filter-card', 'kpi-filter-card period-mini-card'),
+          cardFiltroHtml(fArea === 'climatizacao', cClimArea, 'CLIMATIZAÇÃO', "setFiltroFinArea('climatizacao')").replace('kpi-filter-card', 'kpi-filter-card period-mini-card')
+        ].join('');
+      }
 
       const cardsPeriodo = document.getElementById('fin-cards-periodo');
       if (cardsPeriodo) {
@@ -7457,8 +7582,8 @@
         ].join('');
       }
 
-      // Filtra estritamente pelo período temporal selecionado (Mês Atual, Todos ou Datas Início/Fim)
-      const porData = state.financeiro.filter(f => {
+      // Filtra estritamente pelo período temporal selecionado (Mês Atual, Todos ou Datas Início/Fim) dentro da área selecionada
+      const porData = baseArea.filter(f => {
         if (dIni && (!f.vencimento || f.vencimento < dIni)) return false;
         if (dFim && (!f.vencimento || f.vencimento > dFim)) return false;
         return true;
@@ -7813,9 +7938,13 @@
       const badge = document.getElementById('rel-pc-resumo-badge');
       if (!box || !badge) return;
 
+      const fArea = document.getElementById('filtro-fin-area')?.value || 'todos';
       const dIni = document.getElementById('filtro-fin-inicio')?.value || '';
       const dFim = document.getElementById('filtro-fin-fim')?.value || '';
-      const origem = basePeriodo || state.financeiro.filter(f => {
+      const baseAreaRel = fArea === 'todos'
+        ? state.financeiro
+        : state.financeiro.filter(f => classificarAreaFinanceiro(f) === fArea);
+      const origem = basePeriodo || baseAreaRel.filter(f => {
         if (dIni && (!f.vencimento || f.vencimento < dIni)) return false;
         if (dFim && (!f.vencimento || f.vencimento > dFim)) return false;
         return true;
