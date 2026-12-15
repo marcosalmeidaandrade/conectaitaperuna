@@ -1781,7 +1781,7 @@
         <div id="os-cards-status" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         <div id="os-cards-categoria" class="grid grid-cols-3 gap-2.5"></div>
         <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <input id="busca-os" oninput="renderOSDebounced()" type="text" placeholder="Buscar por nº da OS, cliente, técnico ou relato..." class="flex-1 min-w-[210px] border rounded-lg px-3 py-1.5 text-xs" />
+          <input id="busca-os" oninput="renderOS()" type="text" placeholder="Buscar por nº da OS, cliente, técnico ou relato..." class="flex-1 min-w-[210px] border rounded-lg px-3 py-1.5 text-xs" />
           <div class="flex items-center gap-2">
             <label class="font-bold text-slate-700">Técnico:</label>
             <select id="filtro-os-tecnico" onchange="renderOS()" class="border rounded-lg px-3 py-1.5 text-xs font-semibold">
@@ -1807,7 +1807,7 @@
         <input type="hidden" id="filtro-orc-status" value="todos" />
         <div id="orc-cards-status" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
         <div class="bg-white p-3 rounded-xl border border-slate-200 mt-3">
-          <input id="busca-orcamento" oninput="renderOrcamentosDebounced()" type="text" placeholder="Buscar por nº do orçamento, cliente ou item..." class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+          <input id="busca-orcamento" oninput="renderOrcamentos()" type="text" placeholder="Buscar por nº do orçamento, cliente ou item..." class="w-full border rounded-lg px-3 py-1.5 text-xs" />
         </div>
       </div>
 
@@ -1853,6 +1853,7 @@
           + Novo Item / Kit
         </button>
       </div>
+      <input id="busca-produto" oninput="renderProdutos()" type="text" placeholder="Buscar por nome, tipo (produto, serviço, kit) ou área..." class="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm" />
       <div id="lista-produtos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -1975,7 +1976,7 @@
       </div>
 
       <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2.5 text-xs">
-        <input id="busca-financeiro" oninput="renderFinanceiroDebounced()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="flex-1 min-w-[210px] border rounded-lg px-3.5 py-2 text-xs" />
+        <input id="busca-financeiro" oninput="renderFinanceiro()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="flex-1 min-w-[210px] border rounded-lg px-3.5 py-2 text-xs" />
         <div class="flex items-center gap-2">
           <label class="font-bold text-slate-700">Origem / Grupo:</label>
           <select id="filtro-fin-origem" onchange="renderFinanceiro()" class="border rounded-lg px-3 py-2 text-xs font-semibold">
@@ -2037,7 +2038,7 @@
         </div>
       </div>
 
-      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+      <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 text-xs items-end">
         <div>
           <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Comissionado</label>
           <select id="filtro-com-usuario" onchange="renderComissoes()" class="w-full border rounded-lg px-3 py-2 text-xs font-semibold">
@@ -2059,6 +2060,17 @@
             <option value="pendente">Provisionado / Pendente</option>
             <option value="pago">Pago / Realizado</option>
           </select>
+        </div>
+        <div>
+          <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Data Inicial</label>
+          <input id="filtro-com-inicio" type="date" onchange="renderComissoes()" class="w-full border rounded-lg px-3 py-2 text-xs font-semibold" />
+        </div>
+        <div class="flex items-end gap-1.5">
+          <div class="flex-1">
+            <label class="block text-[10px] font-bold uppercase text-slate-400 mb-1">Data Final</label>
+            <input id="filtro-com-fim" type="date" onchange="renderComissoes()" class="w-full border rounded-lg px-3 py-2 text-xs font-semibold" />
+          </div>
+          <button type="button" onclick="limparDatasComissoes()" class="px-2.5 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs shrink-0" title="Limpar intervalo de datas">Limpar</button>
         </div>
       </div>
 
@@ -3182,6 +3194,16 @@
 
 
 
+
+    window.limparDatasComissoes = () => {
+      const elIni = document.getElementById('filtro-com-inicio');
+      const elFim = document.getElementById('filtro-com-fim');
+      if (elIni) elIni.value = '';
+      if (elFim) elFim.value = '';
+      renderComissoes();
+    };
+
+    window.renderProdutosDebounced = criarDebounce(() => { if (typeof renderProdutos === 'function') renderProdutos(); }, 160);
     verificarSessaoInicial();
     window.renderOSDebounced = criarDebounce(() => { if (typeof renderOS === 'function') renderOS(); }, 160);
     window.renderOrcamentosDebounced = criarDebounce(() => { if (typeof renderOrcamentos === 'function') renderOrcamentos(); }, 160);
@@ -5742,23 +5764,28 @@ function ehSmartphoneOuTablet() {
     };
 
     function renderProdutos() {
-      document.getElementById('lista-produtos').innerHTML = state.produtos.map(p => {
-        const margem = p.precoVenda - p.precoCusto;
-        const nomeEsc = (p.nome || '').replace(/'/g, "\\'");
+      const q = (document.getElementById('busca-produto')?.value || '').trim().toLowerCase();
+      const filtrados = (state.produtos || []).filter(p => {
+        if (!q) return true;
+        const alvo = `${p.nome || ''} ${p.tipo || ''} ${p.categoria || ''}`.toLowerCase();
+        return alvo.includes(q);
+      });
+      document.getElementById('lista-produtos').innerHTML = filtrados.map(p => {
+        const margem = Number(p.precoVenda || 0) - Number(p.precoCusto || 0);
         return `
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2">
-          <div class="flex justify-between items-start"><h3 class="font-bold text-slate-800 text-sm">${p.nome}</h3><span class="text-xs px-2 py-0.5 rounded bg-slate-100 uppercase font-semibold">${p.tipo}</span></div>
+          <div class="flex justify-between items-start"><h3 class="font-bold text-slate-800 text-sm">${escapeHtml(p.nome)}</h3><span class="text-xs px-2 py-0.5 rounded bg-slate-100 uppercase font-semibold">${escapeHtml(p.tipo)}</span></div>
           <p class="text-xs text-slate-500">Custo: ${formatBRL(p.precoCusto)} • Lucro unit.: <strong class="text-conecta-green">${formatBRL(margem)}</strong></p>
           <div class="flex justify-between items-center pt-2 border-t text-xs">
             <span class="font-extrabold text-base text-slate-800">${formatBRL(p.precoVenda)}</span>
             <div class="flex items-center gap-2">
-              ${p.tipo === 'produto' ? `<span class="${p.estoqueAtual <= p.estoqueMinimo ? 'text-red-500 font-bold' : 'text-slate-500'}">Est: ${p.estoqueAtual}</span>` : ''}
-              <button onclick="abrirModalProduto('${p.id}')" class="px-2.5 py-1 rounded bg-slate-100 text-conecta-green font-semibold">Editar</button>
+              ${p.tipo === 'produto' ? `<span class="${Number(p.estoqueAtual) <= Number(p.estoqueMinimo) ? 'text-red-500 font-bold' : 'text-slate-500'}">Est: ${Number(p.estoqueAtual || 0)}</span>` : ''}
+              <button onclick="abrirModalProduto('${escapeAttr(p.id)}')" class="px-2.5 py-1 rounded bg-slate-100 text-conecta-green font-semibold">Editar</button>
               <button data-del-id="${escapeAttr(p.id)}" data-del-nome="${escapeAttr(p.nome || 'Item')}" onclick="excluirRegistro('produtos_kits', this.dataset.delId, this.dataset.delNome)" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir item">🗑</button>
             </div>
           </div>
         </div>`;
-      }).join('') || '<p class="text-sm text-slate-500">Nenhum produto ou kit cadastrado.</p>';
+      }).join('') || '<p class="text-sm text-slate-500">Nenhum produto ou kit encontrado.</p>';
     }
 
     // =========================================================================
@@ -6247,12 +6274,12 @@ function ehSmartphoneOuTablet() {
         ].join('');
       }
 
-      const qOrc = (document.getElementById('busca-orcamento')?.value || '').trim().toLowerCase();
-      const lista = state.orcamentos.filter(o => {
+      const qOrc = String(document.getElementById('busca-orcamento')?.value || '').trim().toLowerCase();
+      const lista = (state.orcamentos || []).filter(o => {
         if (filtro !== 'todos' && o.status !== filtro) return false;
         if (qOrc) {
           const itensTxt = (o.itens || []).map(i => i.descricao || '').join(' ');
-          const alvoTxt = `${o.numero || ''} ${o.clienteNome || ''} ${o.obs || ''} ${itensTxt}`.toLowerCase();
+          const alvoTxt = `${o.numero || ''} ${o.clienteNome || ''} ${o.categoria || ''} ${o.obs || ''} ${o.motivoRecusa || ''} ${itensTxt}`.toLowerCase();
           if (!alvoTxt.includes(qOrc)) return false;
         }
         return true;
@@ -6664,17 +6691,22 @@ function ehSmartphoneOuTablet() {
       const fUsu = (document.getElementById('filtro-com-usuario')?.value || 'todos').toUpperCase();
       const fArea = document.getElementById('filtro-com-area')?.value || 'todas';
       const fStatus = document.getElementById('filtro-com-status')?.value || 'todos';
+      const fInicio = document.getElementById('filtro-com-inicio')?.value || '';
+      const fFim = document.getElementById('filtro-com-fim')?.value || '';
 
       const filtradas = todasComissoes.filter(c => {
         const nomeItem = (c.comissionadoNome || '').toUpperCase();
         const osRel = c.origemId ? state.os.find(o => o.id === c.origemId) : null;
         const areaItem = c.comissaoArea || osRel?.categoria || '';
         const ehPago = c.status === 'pago';
+        const dataRef = String(c.vencimento || c.dataPagamento || c.dataBaixa || '').slice(0, 10);
 
         if (fUsu !== 'TODOS' && nomeItem !== fUsu) return false;
         if (fArea !== 'todas' && areaItem !== fArea) return false;
         if (fStatus === 'pago' && !ehPago) return false;
         if (fStatus === 'pendente' && ehPago) return false;
+        if (fInicio && (!dataRef || dataRef < fInicio)) return false;
+        if (fFim && (!dataRef || dataRef > fFim)) return false;
         return true;
       }).sort((a, b) => (b.vencimento || '').localeCompare(a.vencimento || ''));
 
@@ -7137,14 +7169,15 @@ function ehSmartphoneOuTablet() {
         ].join('');
       }
 
-      const qOS = (document.getElementById('busca-os')?.value || '').trim().toLowerCase();
+      const qOS = String(document.getElementById('busca-os')?.value || '').trim().toLowerCase();
       const fTec = document.getElementById('filtro-os-tecnico')?.value || 'todos';
-      const filtradasBase = state.os.filter(o => {
+      const filtradasBase = (state.os || []).filter(o => {
         if (fStatus !== 'todos' && o.status !== fStatus) return false;
         if (fCat !== 'todos' && o.categoria !== fCat) return false;
         if (fTec !== 'todos' && (o.tecnico || '').toUpperCase() !== fTec.toUpperCase()) return false;
         if (qOS) {
-          const alvoTxt = `${o.numero || ''} ${o.clienteNome || ''} ${o.tecnico || ''} ${o.relato || ''} ${o.laudo || ''}`.toLowerCase();
+          const chkTxt = Array.isArray(o.checklist) ? o.checklist.join(' ') : '';
+          const alvoTxt = `${o.numero || ''} ${o.orcamentoNumero || ''} ${o.clienteNome || ''} ${o.clienteEndereco || ''} ${o.tecnico || ''} ${o.relato || ''} ${o.laudo || ''} ${chkTxt}`.toLowerCase();
           if (!alvoTxt.includes(qOS)) return false;
         }
         return true;
@@ -7915,15 +7948,16 @@ function ehSmartphoneOuTablet() {
         ].join('');
       }
 
-      const qFin = (document.getElementById('busca-financeiro')?.value || '').trim().toLowerCase();
+      const qFin = String(document.getElementById('busca-financeiro')?.value || '').trim().toLowerCase();
       const lista = porData
         .filter(f => {
           const fOrigem = document.getElementById('filtro-fin-origem')?.value || 'todos';
-        if (fTipo !== 'todos' && f.tipo !== fTipo) return false;
-        if (fOrigem !== 'todos' && classificarOrigemFinanceiro(f).chave !== fOrigem) return false;
+          if (fTipo !== 'todos' && f.tipo !== fTipo) return false;
+          if (fOrigem !== 'todos' && classificarOrigemFinanceiro(f).chave !== fOrigem) return false;
           if (fStatus !== 'todos' && f.status !== fStatus) return false;
           if (qFin) {
-            const alvoTxt = `${f.descricao || ''} ${f.fornecedorNome || ''} ${obterNomeContaPlano(f.planoContaId, f.tipo)}`.toLowerCase();
+            const nomeConta = typeof obterNomeContaPlano === 'function' ? obterNomeContaPlano(f.planoContaId, f.tipo) : (f.planoContaNome || '');
+            const alvoTxt = `${f.descricao || ''} ${f.fornecedorNome || ''} ${f.comissionadoNome || ''} ${f.planoContaNome || ''} ${nomeConta} ${f.tipo || ''} ${f.status || ''} ${formatarDataBR(f.vencimento)}`.toLowerCase();
             if (!alvoTxt.includes(qFin)) return false;
           }
           return true;
