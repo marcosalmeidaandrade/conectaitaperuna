@@ -3145,6 +3145,42 @@
       });
     }
     window.jaLancadoFinanceiroOS = jaLancadoFinanceiroOS;
+    function normalizarTelefoneWhatsApp(telBruto) {
+      const digitos = String(telBruto || '').replace(/\D/g, '');
+      if (!digitos) return '';
+      if (digitos.startsWith('55') && digitos.length >= 12) return digitos;
+      return '55' + digitos;
+    }
+
+    function montarUrlWhatsApp(telefone, texto = '') {
+      const numeroE164 = normalizarTelefoneWhatsApp(telefone);
+      const encodedText = encodeURIComponent(String(texto || ''));
+      if (ehSmartphoneOuTablet()) {
+        return numeroE164
+          ? `https://wa.me/${numeroE164}?text=${encodedText}`
+          : `https://wa.me/?text=${encodedText}`;
+      }
+      return numeroE164
+        ? `https://web.whatsapp.com/send?phone=${numeroE164}&text=${encodedText}`
+        : `https://web.whatsapp.com/send?text=${encodedText}`;
+    }
+
+    window.normalizarTelefoneWhatsApp = normalizarTelefoneWhatsApp;
+    window.montarUrlWhatsApp = montarUrlWhatsApp;
+    function baixarBlobPDF(blob, nomeArquivo = 'relatorio_conecta.pdf') {
+      if (!blob) throw new Error('Arquivo PDF não gerado.');
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = nomeArquivo;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 8000);
+    }
+    window.baixarBlobPDF = baixarBlobPDF;
+
+
 
     verificarSessaoInicial();
     window.renderOSDebounced = criarDebounce(() => { if (typeof renderOS === 'function') renderOS(); }, 160);
@@ -4785,21 +4821,16 @@ function ehSmartphoneOuTablet() {
       setTimeout(() => URL.revokeObjectURL(url), 8000);
 
       const copiado = await copiarTextoParaClipboard(textoWhatsApp);
-      const waWebUrl = numeroE164
-        ? `https://web.whatsapp.com/send?phone=${numeroE164}&text=${encodeURIComponent(textoWhatsApp)}`
-        : `https://web.whatsapp.com/send?text=${encodeURIComponent(textoWhatsApp)}`;
+      const waUrl = montarUrlWhatsApp(telefone, textoWhatsApp);
 
       if (!ehMobile) {
-        window.open(waWebUrl, '_blank');
+        window.open(waUrl, '_blank');
         showToast(
           `PDF "${nomeArquivo}" baixado e WhatsApp Web aberto${copiado ? ' (texto copiado)' : ''}. Clique no clipe (+) e anexe o PDF!`,
           'info'
         );
       } else {
-        const waAppUrl = numeroE164
-          ? `https://wa.me/${numeroE164}?text=${encodeURIComponent(textoWhatsApp)}`
-          : `https://wa.me/?text=${encodeURIComponent(textoWhatsApp)}`;
-        window.open(waAppUrl, '_blank');
+        window.open(waUrl, '_blank');
         showToast(`PDF "${nomeArquivo}" gerado e baixado para anexar no WhatsApp!`, 'info');
       }
       return false;
