@@ -3364,6 +3364,21 @@
       const v = String(valor || '').replace(/\D/g, '').slice(0, 8);
       return v.replace(/(\d{5})(\d)/, '$1-$2');
     }
+    function escapeHtml(valor) {
+      return String(valor ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(valor) {
+      return escapeHtml(valor).replace(/`/g, '&#96;');
+    }
+    window.escapeHtml = escapeHtml;
+    window.escapeAttr = escapeAttr;
+
 
     window.aplicarMascaraCPF = (el) => { el.value = formatarCPF(el.value); };
     window.aplicarMascaraTelefone = (el) => { el.value = formatarTelefone(el.value); };
@@ -3392,7 +3407,8 @@
         }
         showToast('Endereço preenchido pelo CEP!', 'success');
       } catch (err) {
-        showToast('Não foi possível consultar o ViaCEP agora.', 'error');
+        console.error('Erro ViaCEP:', err);
+        showToast('Não foi possível consultar o ViaCEP agora. Verifique a conexão e tente novamente.', 'error');
       } finally {
         setLoading(false);
       }
@@ -3663,7 +3679,14 @@
       activeUnsubscribe = onSnapshot(collection(db, alvo.colecao), (snap) => {
         state[alvo.chave] = snap.docs.map(d => ({ id: d.id, ...d.data() }));
         alvo.render();
-      }, (err) => console.error("Erro no onSnapshot:", err));
+      }, (err) => {
+        console.error("Erro no onSnapshot:", err);
+        if (badge) badge.textContent = "⚠ Falha Sync";
+        const msg = err?.code === 'permission-denied'
+          ? 'Acesso negado às regras do Firestore nesta seção. Verifique seu perfil e autenticação.'
+          : 'Falha na sincronização em tempo real com o servidor.';
+        showToast(msg, 'error');
+      });
     }
 
     async function carregarPainelSobDemanda() {
@@ -3986,25 +4009,26 @@
         const ativo = u.ativo !== false;
         const souEu = state.usuarioAtual && state.usuarioAtual.id === u.id;
         const emailVinculado = u.email || u.authEmail || normalizarIdentificadorAuth(u.nome || '');
+        const safeId = escapeAttr(u.id);
         return `
         <div class="bg-white p-4 rounded-xl shadow-sm border ${ativo ? 'border-slate-200' : 'border-red-300 bg-red-50/30'} flex flex-col justify-between gap-3">
           <div class="space-y-1">
             <div class="flex justify-between items-center">
-              <h3 class="font-extrabold text-slate-800 text-base">${u.nome} ${souEu ? '<span class="text-xs text-conecta-green">(Você)</span>' : ''}</h3>
+              <h3 class="font-extrabold text-slate-800 text-base">${escapeHtml(u.nome)} ${souEu ? '<span class="text-xs text-conecta-green">(Você)</span>' : ''}</h3>
               <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${u.isAdmin ? 'bg-conecta-dark text-conecta-lime border border-conecta-green/40' : 'bg-slate-100 text-slate-700'}">${u.isAdmin ? 'ADMIN' : 'TÉCNICO'}</span>
             </div>
-            ${u.nomeCompleto ? `<p class="text-xs font-semibold text-slate-700">${u.nomeCompleto}</p>` : ''}
-            <p class="text-xs text-slate-500">Auth E-mail: <strong class="text-conecta-emerald">${emailVinculado}</strong></p>
-            ${u.cpf ? `<p class="text-xs text-slate-500">CPF: ${formatarCPF(u.cpf)}</p>` : ''}
-            ${u.telefone ? `<p class="text-xs text-slate-500">Tel: ${formatarTelefone(u.telefone)}</p>` : ''}
-            ${u.endereco ? `<p class="text-xs text-slate-500">${u.endereco}</p>` : ''}
-            ${u.comissaoAtiva ? `<p class="text-xs text-conecta-green font-semibold mt-1">★ Comissão: ${Number(u.comissaoPercentual || 0)}% • Área: ${formatarAreaComissaoLabel(u.comissaoArea)} • Data Base: ${formatarDataBR(u.comissaoDataBase)}</p>` : ''}
-            ${u.contatoEmergencia ? `<p class="text-xs text-amber-800 bg-amber-50 p-1.5 rounded mt-1"><strong>Emergência:</strong> ${u.contatoEmergencia} ${u.telefoneEmergencia ? '(' + formatarTelefone(u.telefoneEmergencia) + ')' : ''}</p>` : ''}
+            ${u.nomeCompleto ? `<p class="text-xs font-semibold text-slate-700">${escapeHtml(u.nomeCompleto)}</p>` : ''}
+            <p class="text-xs text-slate-500">Auth E-mail: <strong class="text-conecta-emerald">${escapeHtml(emailVinculado)}</strong></p>
+            ${u.cpf ? `<p class="text-xs text-slate-500">CPF: ${escapeHtml(formatarCPF(u.cpf))}</p>` : ''}
+            ${u.telefone ? `<p class="text-xs text-slate-500">Tel: ${escapeHtml(formatarTelefone(u.telefone))}</p>` : ''}
+            ${u.endereco ? `<p class="text-xs text-slate-500">${escapeHtml(u.endereco)}</p>` : ''}
+            ${u.comissaoAtiva ? `<p class="text-xs text-conecta-green font-semibold mt-1">★ Comissão: ${Number(u.comissaoPercentual || 0)}% • Área: ${escapeHtml(formatarAreaComissaoLabel(u.comissaoArea))} • Data Base: ${escapeHtml(formatarDataBR(u.comissaoDataBase))}</p>` : ''}
+            ${u.contatoEmergencia ? `<p class="text-xs text-amber-800 bg-amber-50 p-1.5 rounded mt-1"><strong>Emergência:</strong> ${escapeHtml(u.contatoEmergencia)} ${u.telefoneEmergencia ? '(' + escapeHtml(formatarTelefone(u.telefoneEmergencia)) + ')' : ''}</p>` : ''}
             <p class="text-xs pt-1 font-semibold ${ativo ? 'text-conecta-green' : 'text-red-500'}">${ativo ? '● Ativo' : '● Desativado'}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t text-xs">
-            ${!souEu ? `<button onclick="alternarStatusUsuario('${u.id}')" class="font-semibold ${ativo ? 'text-red-500 hover:underline' : 'text-conecta-green hover:underline'}">${ativo ? 'Desativar' : 'Reativar'}</button>` : '<span></span>'}
-            <button onclick="abrirModalUsuario('${u.id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Editar</button>
+            ${!souEu ? `<button onclick="alternarStatusUsuario('${safeId}')" class="font-semibold ${ativo ? 'text-red-500 hover:underline' : 'text-conecta-green hover:underline'}">${ativo ? 'Desativar' : 'Reativar'}</button>` : '<span></span>'}
+            <button onclick="abrirModalUsuario('${safeId}')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 font-semibold text-slate-700">Editar</button>
           </div>
         </div>`;
       }).join('');
@@ -5496,29 +5520,30 @@ function ehSmartphoneOuTablet() {
 
     window.renderClientes = () => {
       const q = (document.getElementById('busca-cliente').value || '').toLowerCase();
-      const filtrados = state.clientes.filter(c => c.nome.toLowerCase().includes(q) || (c.documento || '').includes(q) || (c.equipamentos || '').toLowerCase().includes(q));
+      const filtrados = state.clientes.filter(c => (c.nome || '').toLowerCase().includes(q) || (c.documento || '').includes(q) || (c.equipamentos || '').toLowerCase().includes(q));
       document.getElementById('lista-clientes').innerHTML = filtrados.map(c => {
-        const nomeEsc = (c.nome || '').replace(/'/g, "\\'");
+        const safeId = escapeAttr(c.id);
+        const safeNomeAttr = escapeAttr(c.nome || 'Cliente');
         return `
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
           <div>
-            <div class="flex justify-between items-start"><h3 class="font-bold text-slate-800">${c.nome}</h3><span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-semibold">${c.tipo}</span></div>
-            ${c.documento ? `<p class="text-xs text-slate-500 mt-0.5">${c.tipo === 'PJ' ? 'CNPJ: ' + formatarCNPJ(c.documento) : 'CPF: ' + formatarCPF(c.documento)}</p>` : ''}
-            ${c.telefone ? `<p class="text-xs text-slate-500">Tel: ${formatarTelefone(c.telefone)}</p>` : ''}
-            <p class="text-xs text-slate-500 mt-1">${c.endereco || 'Endereço não informado'}</p>
-            ${c.monitoramentoAtivo ? `<p class="text-xs text-conecta-green font-semibold mt-1">★ ${c.monitoramentoPlano || 'Contrato Manutenção'}: ${formatBRL(c.monitoramentoValor)}/mês • ${c.monitoramentoMeses || 12}x (Total: ${formatBRL(Number(c.monitoramentoValor || 0) * Number(c.monitoramentoMeses || 12))}) • Dia ${c.monitoramentoDia}</p>` : ''}
-            ${c.equipamentos ? `<p class="text-xs bg-emerald-50 text-conecta-emerald p-2 rounded mt-2"><strong>Base Instalada:</strong> ${c.equipamentos}</p>` : ''}
-            ${c.proximaPreventiva ? `<p class="text-xs text-amber-500 mt-1">Próxima preventiva: <strong>${formatarDataBR(c.proximaPreventiva)}</strong></p>` : ''}
+            <div class="flex justify-between items-start"><h3 class="font-bold text-slate-800">${escapeHtml(c.nome)}</h3><span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHtml(c.tipo)}</span></div>
+            ${c.documento ? `<p class="text-xs text-slate-500 mt-0.5">${c.tipo === 'PJ' ? 'CNPJ: ' + escapeHtml(formatarCNPJ(c.documento)) : 'CPF: ' + escapeHtml(formatarCPF(c.documento))}</p>` : ''}
+            ${c.telefone ? `<p class="text-xs text-slate-500">Tel: ${escapeHtml(formatarTelefone(c.telefone))}</p>` : ''}
+            <p class="text-xs text-slate-500 mt-1">${escapeHtml(c.endereco || 'Endereço não informado')}</p>
+            ${c.monitoramentoAtivo ? `<p class="text-xs text-conecta-green font-semibold mt-1">★ ${escapeHtml(c.monitoramentoPlano || 'Contrato Manutenção')}: ${formatBRL(c.monitoramentoValor)}/mês • ${Number(c.monitoramentoMeses || 12)}x (Total: ${formatBRL(Number(c.monitoramentoValor || 0) * Number(c.monitoramentoMeses || 12))}) • Dia ${Number(c.monitoramentoDia || 10)}</p>` : ''}
+            ${c.equipamentos ? `<p class="text-xs bg-emerald-50 text-conecta-emerald p-2 rounded mt-2"><strong>Base Instalada:</strong> ${escapeHtml(c.equipamentos)}</p>` : ''}
+            ${c.proximaPreventiva ? `<p class="text-xs text-amber-500 mt-1">Próxima preventiva: <strong>${escapeHtml(formatarDataBR(c.proximaPreventiva))}</strong></p>` : ''}
           </div>
           <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs">
             <div class="flex items-center gap-2.5">
-              <button type="button" onclick="enviarContatoClienteWhatsApp('${c.id}')" class="text-conecta-green font-semibold hover:underline">WhatsApp</button>
-              <button onclick="abrirHistoricoCliente('${c.id}')" class="text-blue-500 font-semibold hover:underline">Histórico</button>
+              <button type="button" onclick="enviarContatoClienteWhatsApp('${safeId}')" class="text-conecta-green font-semibold hover:underline">WhatsApp</button>
+              <button onclick="abrirHistoricoCliente('${safeId}')" class="text-blue-500 font-semibold hover:underline">Histórico</button>
             </div>
             ${state.perfil === 'admin' ? `
               <div class="flex items-center gap-2">
-                <button onclick="abrirModalCliente('${c.id}')" class="px-2.5 py-1 rounded bg-slate-100 font-semibold text-slate-700">Editar</button>
-                <button onclick="excluirRegistro('clientes', '${c.id}', '${nomeEsc}')" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir cliente">🗑</button>
+                <button onclick="abrirModalCliente('${safeId}')" class="px-2.5 py-1 rounded bg-slate-100 font-semibold text-slate-700">Editar</button>
+                <button data-del-id="${safeId}" data-del-nome="${safeNomeAttr}" onclick="excluirRegistro('clientes', this.dataset.delId, this.dataset.delNome)" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir cliente">🗑</button>
               </div>` : ''}
           </div>
         </div>`;
@@ -5599,7 +5624,7 @@ function ehSmartphoneOuTablet() {
             <a href="https://wa.me/55${f.telefone}" target="_blank" class="text-conecta-green font-semibold hover:underline">WhatsApp</a>
             <div class="flex items-center gap-2">
               <button onclick="abrirModalFornecedor('${f.id}')" class="px-2.5 py-1 rounded bg-slate-100 font-semibold text-slate-700">Editar</button>
-              <button onclick="excluirRegistro('fornecedores', '${f.id}', '${nomeEsc}')" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir fornecedor">🗑</button>
+              <button data-del-id="${escapeAttr(f.id)}" data-del-nome="${escapeAttr(f.nome || 'Fornecedor')}" onclick="excluirRegistro('fornecedores', this.dataset.delId, this.dataset.delNome)" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir fornecedor">🗑</button>
             </div>
           </div>
         </div>`;
@@ -5658,7 +5683,7 @@ function ehSmartphoneOuTablet() {
             <div class="flex items-center gap-2">
               ${p.tipo === 'produto' ? `<span class="${p.estoqueAtual <= p.estoqueMinimo ? 'text-red-500 font-bold' : 'text-slate-500'}">Est: ${p.estoqueAtual}</span>` : ''}
               <button onclick="abrirModalProduto('${p.id}')" class="px-2.5 py-1 rounded bg-slate-100 text-conecta-green font-semibold">Editar</button>
-              <button onclick="excluirRegistro('produtos_kits', '${p.id}', '${nomeEsc}')" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir item">🗑</button>
+              <button data-del-id="${escapeAttr(p.id)}" data-del-nome="${escapeAttr(p.nome || 'Item')}" onclick="excluirRegistro('produtos_kits', this.dataset.delId, this.dataset.delNome)" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir item">🗑</button>
             </div>
           </div>
         </div>`;
