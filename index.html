@@ -1853,7 +1853,7 @@
           + Novo Item / Kit
         </button>
       </div>
-      <input id="busca-produto" oninput="renderProdutos()" type="text" placeholder="Buscar por nome, tipo (produto, serviço, kit) ou área..." class="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm" />
+      <input id="busca-produto" oninput="renderProdutos()" type="text" placeholder="Buscar por código, nome, tipo (produto, serviço, kit) ou área..." class="w-full bg-white border border-slate-300 rounded-lg px-4 py-2.5 text-sm" />
       <div id="lista-produtos" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
     </section>
 
@@ -2596,7 +2596,12 @@
       </div>
       <form id="form-produto" onsubmit="salvarProduto(event)" class="space-y-3 text-sm">
         <input type="hidden" id="prod-id" />
-        <div class="grid grid-cols-2 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Código Interno</label>
+            <input id="prod-codigo" type="text" placeholder="Ex: 0001"
+              class="w-full border rounded-lg px-3 py-2 font-mono font-bold" />
+          </div>
           <div>
             <label class="block font-medium mb-1">Tipo</label>
             <select id="prod-tipo" class="w-full border rounded-lg px-3 py-2">
@@ -5727,12 +5732,100 @@ function ehSmartphoneOuTablet() {
     // =========================================================================
     // 11. MÓDULO PRODUTOS & KITS
     // =========================================================================
+
+    function extrairTimestampCriacaoProduto(item) {
+      if (!item) return Number.MAX_SAFE_INTEGER;
+      if (item.criadoEm) {
+        const t = new Date(item.criadoEm).getTime();
+        if (!isNaN(t)) return t;
+      }
+      if (item.atualizadoEm) {
+        const t = new Date(item.atualizadoEm).getTime();
+        if (!isNaN(t)) return t;
+      }
+      const mId = String(item.id || '').match(/(\d{10,})/);
+      if (mId) return Number(mId[1]);
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    function obterNumeroOrdemCodigo(codigoStr) {
+      const m = String(codigoStr || '').match(/(\d+)/);
+      return m ? parseInt(m[1], 10) : null;
+    }
+
+    function obterProdutosComCodigoOrdenado() {
+      const lista = Array.isArray(state.produtos) ? [...state.produtos] : [];
+      // Ordena pela ordem de criação (ou código numérico existente) para atribuir sequência numérica estável
+      const porCriacao = [...lista].sort((a, b) => {
+        const numA = obterNumeroOrdemCodigo(a.codigoInterno || a.codigo);
+        const numB = obterNumeroOrdemCodigo(b.codigoInterno || b.codigo);
+        if (numA !== null && numB !== null && numA !== numB) return numA - numB;
+        if (numA !== null && numB === null) return -1;
+        if (numA === null && numB !== null) return 1;
+        const tsA = extrairTimestampCriacaoProduto(a);
+        const tsB = extrairTimestampCriacaoProduto(b);
+        if (tsA !== tsB) return tsA - tsB;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+      const usados = new Set();
+      porCriacao.forEach(p => {
+        const raw = String(p.codigoInterno || p.codigo || '').trim();
+        const numRaw = obterNumeroOrdemCodigo(raw);
+        if (raw && numRaw !== null) {
+          usados.add(numRaw);
+        }
+      });
+
+      let proxSeq = 1;
+      const enriquecidos = porCriacao.map(p => {
+        const raw = String(p.codigoInterno || p.codigo || '').trim();
+        const numRaw = obterNumeroOrdemCodigo(raw);
+        let codigoEfetivo = raw;
+        let ordemNum = numRaw;
+        if (!codigoEfetivo) {
+          while (usados.has(proxSeq)) proxSeq++;
+          ordemNum = proxSeq;
+          codigoEfetivo = String(proxSeq).padStart(4, '0');
+          usados.add(proxSeq);
+          proxSeq++;
+        } else if (ordemNum === null) {
+          ordemNum = Number.MAX_SAFE_INTEGER;
+        }
+        return {
+          ...p,
+          codigoInterno: codigoEfetivo,
+          _ordemCodigoNum: ordemNum
+        };
+      });
+
+      // Mantém a exibição estritamente por ordem numérica
+      return enriquecidos.sort((a, b) => {
+        if (a._ordemCodigoNum !== b._ordemCodigoNum) {
+          return a._ordemCodigoNum - b._ordemCodigoNum;
+        }
+        return String(a.codigoInterno || '').localeCompare(String(b.codigoInterno || ''), 'pt-BR', { numeric: true });
+      });
+    }
+
+    function proximoCodigoProdutoNumerico(ignorarId = null) {
+      const lista = obterProdutosComCodigoOrdenado().filter(p => p.id !== ignorarId);
+      let maior = 0;
+      lista.forEach(p => {
+        const n = obterNumeroOrdemCodigo(p.codigoInterno || p.codigo);
+        if (n !== null && n > maior) maior = n;
+      });
+      return String(maior + 1).padStart(4, '0');
+    }
+
     window.abrirModalProduto = (id = null) => {
       document.getElementById('form-produto').reset();
       document.getElementById('prod-id').value = id || '';
       if (id) {
-        const p = state.produtos.find(x => x.id === id);
+        const ordenados = obterProdutosComCodigoOrdenado();
+        const p = ordenados.find(x => x.id === id) || state.produtos.find(x => x.id === id);
         if (p) {
+          document.getElementById('prod-codigo').value = p.codigoInterno || p.codigo || '';
           document.getElementById('prod-tipo').value = p.tipo;
           document.getElementById('prod-cat').value = p.categoria;
           document.getElementById('prod-nome').value = p.nome;
@@ -5741,40 +5834,101 @@ function ehSmartphoneOuTablet() {
           document.getElementById('prod-estoque').value = p.estoqueAtual || 0;
           document.getElementById('prod-minimo').value = p.estoqueMinimo || 0;
         }
+      } else {
+        document.getElementById('prod-codigo').value = proximoCodigoProdutoNumerico();
       }
       abrirModal('modal-produto');
     };
 
     window.salvarProduto = async (e) => {
       e.preventDefault();
-      const id = document.getElementById('prod-id').value || `prod_${Date.now()}`;
+      const idExistente = document.getElementById('prod-id').value;
+      const id = idExistente || `prod_${Date.now()}`;
+      const antigo = state.produtos.find(x => x.id === idExistente);
+      const codigoDigitado = String(document.getElementById('prod-codigo')?.value || '').trim();
+      const codigoInterno = codigoDigitado || antigo?.codigoInterno || antigo?.codigo || proximoCodigoProdutoNumerico(idExistente);
       try {
         await salvarDocumento('produtos_kits', id, {
-          tipo: document.getElementById('prod-tipo').value, categoria: document.getElementById('prod-cat').value,
+          codigoInterno,
+          tipo: document.getElementById('prod-tipo').value,
+          categoria: document.getElementById('prod-cat').value,
           nome: document.getElementById('prod-nome').value.trim(),
           precoCusto: Number(document.getElementById('prod-custo').value || 0),
           precoVenda: Number(document.getElementById('prod-venda').value || 0),
           estoqueAtual: Number(document.getElementById('prod-estoque').value || 0),
           estoqueMinimo: Number(document.getElementById('prod-minimo').value || 0),
-          atualizadoPor: state.usuarioAtual?.nome || ''
+          criadoEm: antigo?.criadoEm || new Date().toISOString(),
+          atualizadoPor: state.usuarioAtual?.nome || '',
+          atualizadoEm: new Date().toISOString()
         });
         fecharModal('modal-produto');
-        showToast('Item salvo no catálogo!', 'success');
+        showToast(`Item #${codigoInterno} salvo no catálogo!`, 'success');
       } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar item.', 'error'); }
     };
 
+    let _codigosAutoGeradosEmSessao = new Set();
+
+    function normalizarTextoBuscaProduto(v) {
+      return String(v || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+    }
+
+
+    function bindBuscaProdutoListener() {
+      const inp = document.getElementById('busca-produto');
+      if (inp && !inp.dataset.boundBuscaProduto) {
+        inp.dataset.boundBuscaProduto = '1';
+        inp.addEventListener('input', () => renderProdutos());
+        inp.addEventListener('keyup', () => renderProdutos());
+        inp.addEventListener('change', () => renderProdutos());
+      }
+    }
+    window.bindBuscaProdutoListener = bindBuscaProdutoListener;
+
     function renderProdutos() {
-      const q = (document.getElementById('busca-produto')?.value || '').trim().toLowerCase();
-      const filtrados = (state.produtos || []).filter(p => {
+      bindBuscaProdutoListener();
+      const q = normalizarTextoBuscaProduto(document.getElementById('busca-produto')?.value || '');
+      const baseOrdenada = obterProdutosComCodigoOrdenado();
+
+      // Se algum item no banco ainda não possui codigoInterno, persiste na ordem de criação sem alterar códigos existentes
+      if (navigator.onLine && state.usuarioAtual) {
+        baseOrdenada.forEach(p => {
+          const jaTemNoBanco = !!(p.codigo && String(p.codigo).trim()) || !!(state.produtos.find(x => x.id === p.id)?.codigoInterno);
+          if (!jaTemNoBanco && p.codigoInterno && !_codigosAutoGeradosEmSessao.has(p.id)) {
+            _codigosAutoGeradosEmSessao.add(p.id);
+            salvarDocumento('produtos_kits', p.id, {
+              codigoInterno: p.codigoInterno,
+              criadoEm: p.criadoEm || new Date().toISOString()
+            }).catch(() => {});
+          }
+        });
+      }
+
+      const filtrados = baseOrdenada.filter(p => {
         if (!q) return true;
-        const alvo = `${p.nome || ''} ${p.tipo || ''} ${p.categoria || ''}`.toLowerCase();
-        return alvo.includes(q);
+        const codTxt = normalizarTextoBuscaProduto(p.codigoInterno || p.codigo || '');
+        const numSemZero = codTxt.replace(/^0+/, '');
+        const qSemZero = q.replace(/^0+/, '');
+        const bateCodigo = (codTxt && codTxt.includes(q)) || (numSemZero && qSemZero && numSemZero.includes(qSemZero));
+        const alvo = normalizarTextoBuscaProduto(`${codTxt} ${p.nome || ''} ${p.tipo || ''} ${p.categoria || ''}`);
+        return bateCodigo || alvo.includes(q);
       });
+
       document.getElementById('lista-produtos').innerHTML = filtrados.map(p => {
         const margem = Number(p.precoVenda || 0) - Number(p.precoCusto || 0);
+        const codExibicao = p.codigoInterno || p.codigo || '';
         return `
         <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 space-y-2">
-          <div class="flex justify-between items-start"><h3 class="font-bold text-slate-800 text-sm">${escapeHtml(p.nome)}</h3><span class="text-xs px-2 py-0.5 rounded bg-slate-100 uppercase font-semibold">${escapeHtml(p.tipo)}</span></div>
+          <div class="flex justify-between items-start gap-2">
+            <div>
+              ${codExibicao ? `<span class="inline-block text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/15 text-conecta-emerald border border-conecta-green/30 mb-1">#${escapeHtml(codExibicao)}</span>` : ''}
+              <h3 class="font-bold text-slate-800 text-sm">${escapeHtml(p.nome)}</h3>
+            </div>
+            <span class="text-xs px-2 py-0.5 rounded bg-slate-100 uppercase font-semibold shrink-0">${escapeHtml(p.tipo)}</span>
+          </div>
           <p class="text-xs text-slate-500">Custo: ${formatBRL(p.precoCusto)} • Lucro unit.: <strong class="text-conecta-green">${formatBRL(margem)}</strong></p>
           <div class="flex justify-between items-center pt-2 border-t text-xs">
             <span class="font-extrabold text-base text-slate-800">${formatBRL(p.precoVenda)}</span>
