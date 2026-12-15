@@ -3336,6 +3336,60 @@
     // =========================================================================
     // 3. UTILITÁRIOS DE FORMATAÇÃO E MÁSCARAS
     // =========================================================================
+
+    function obterCodigoClientePorId(clienteId, clienteNome = '') {
+      if (clienteId) {
+        const ord = typeof obterClientesComCodigoOrdenado === 'function' ? obterClientesComCodigoOrdenado() : (state.clientes || []);
+        const cli = ord.find(c => c.id === clienteId) || (state.clientes || []).find(c => c.id === clienteId);
+        if (cli) return String(cli.codigoInterno || cli.codigo || '').trim();
+      }
+      if (clienteNome) {
+        const ord = typeof obterClientesComCodigoOrdenado === 'function' ? obterClientesComCodigoOrdenado() : (state.clientes || []);
+        const cli = ord.find(c => String(c.nome || '').trim().toLowerCase() === String(clienteNome || '').trim().toLowerCase());
+        if (cli) return String(cli.codigoInterno || cli.codigo || '').trim();
+      }
+      return '';
+    }
+
+    function formatarNomeClienteComCodigo(clienteNome, clienteId = '') {
+      const nomeLimpo = String(clienteNome || '').trim();
+      const cod = obterCodigoClientePorId(clienteId, nomeLimpo);
+      if (!nomeLimpo && !cod) return 'Cliente';
+      if (!cod) return nomeLimpo || 'Cliente';
+      const prefixo = `#${cod}`;
+      if (nomeLimpo.startsWith(prefixo + ' ') || nomeLimpo === prefixo || nomeLimpo.includes(`(${prefixo})`) || nomeLimpo.includes(`[${prefixo}]`)) {
+        return nomeLimpo;
+      }
+      return nomeLimpo ? `${prefixo} - ${nomeLimpo}` : prefixo;
+    }
+
+    function obterCodigoProdutoPorIdOuNome(produtoId = '', descricao = '') {
+      const ord = typeof obterProdutosComCodigoOrdenado === 'function' ? obterProdutosComCodigoOrdenado() : (state.produtos || []);
+      if (produtoId) {
+        const p = ord.find(x => x.id === produtoId) || (state.produtos || []).find(x => x.id === produtoId);
+        if (p) return String(p.codigoInterno || p.codigo || '').trim();
+      }
+      const descLimpa = String(descricao || '').trim();
+      if (descLimpa) {
+        const mCod = descLimpa.match(/^#(\d+)\s*-\s*/);
+        if (mCod) return mCod[1];
+        const pPorNome = ord.find(x => String(x.nome || '').trim().toLowerCase() === descLimpa.toLowerCase());
+        if (pPorNome) return String(pPorNome.codigoInterno || pPorNome.codigo || '').trim();
+      }
+      return '';
+    }
+
+    function formatarDescricaoItemComCodigo(descricao, produtoId = '') {
+      const descLimpa = String(descricao || '').trim();
+      const cod = obterCodigoProdutoPorIdOuNome(produtoId, descLimpa);
+      if (!cod) return descLimpa;
+      const prefixo = `#${cod}`;
+      if (descLimpa.startsWith(prefixo + ' ') || descLimpa === prefixo || descLimpa.includes(`(${prefixo})`) || descLimpa.includes(`[${prefixo}]`)) {
+        return descLimpa;
+      }
+      return descLimpa ? `${prefixo} - ${descLimpa}` : prefixo;
+    }
+
     const formatBRL = (v) => Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
     function montarResumoCurtoOS(o) {
       const cli = (state.clientes || []).find(c => c.id === o.clienteId) || {};
@@ -4335,7 +4389,7 @@
             return `
             <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-lg border ${gargalo ? 'bg-rose-50/40 border-rose-300' : 'bg-slate-50 border-slate-200'}">
               <div>
-                <span class="font-bold text-conecta-emerald">${o.numero}</span> • <span class="font-semibold text-slate-800">${o.clienteNome}</span>
+                <span class="font-bold text-conecta-emerald">${o.numero}</span> • <span class="font-semibold text-slate-800">${escapeHtml(formatarNomeClienteComCodigo(o.clienteNome, o.clienteId))}</span>
                 ${gargalo ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold ${gargalo.classe}">⚠ ${gargalo.texto}</span>` : ''}
                 <p class="text-xs text-slate-500">Agendada: <strong>${formatarDataBR(o.dataAgendamento)}</strong> • Técnico: <strong>${o.tecnico || 'Não atribuído'}</strong></p>
                 <p class="text-[11px] text-slate-500">Status: <strong class="${o.status === 'em_andamento' ? 'text-amber-500' : 'text-blue-500'}">${o.status.replace('_', ' ').toUpperCase()}</strong>${o.iniciadaEm ? ` • Iniciada: ${formatarDataHoraBR(o.iniciadaEm)}` : ''}</p>
@@ -4555,7 +4609,7 @@
             <div class="space-y-0.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-conecta-emerald">${o.numero}</span>
-                <span class="font-semibold text-slate-800">${o.clienteNome}</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(formatarNomeClienteComCodigo(o.clienteNome, o.clienteId))}</span>
                 <span class="text-xs font-extrabold text-conecta-green bg-emerald-500/15 px-2 py-0.5 rounded-md">${formatBRL(o.valorTotal || 0)}</span>
               </div>
               <p class="text-xs text-slate-500">
@@ -4675,7 +4729,7 @@ async function gerarPDFDocumentoComCabecalho({ tituloDocumento = 'DOCUMENTO', su
 
       const infoClienteHtml = (clienteNome || clienteTelefone || clienteEndereco) ? `
         <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px; line-height: 1.5;">
-          ${clienteNome ? `<div style="font-size: 13px; color: #0f172a;"><strong>Cliente:</strong> ${clienteNome}</div>` : ''}
+          ${clienteNome ? `<div style="font-size: 13px; color: #0f172a;"><strong>Cliente:</strong> ${formatarNomeClienteComCodigo(clienteNome)}</div>` : ''}
           ${clienteTelefone ? `<div style="color: #334155; margin-top: 2px;"><strong>Telefone / WhatsApp:</strong> ${formatarTelefone(clienteTelefone)}</div>` : ''}
           ${clienteEndereco ? `<div style="color: #334155; margin-top: 2px;"><strong>Endereço:</strong> ${clienteEndereco}</div>` : ''}
         </div>` : '';
@@ -5045,7 +5099,7 @@ function ehSmartphoneOuTablet() {
             <div class="space-y-0.5">
               <div class="flex flex-wrap items-center gap-2">
                 <span class="font-bold text-conecta-emerald">${o.numero}</span>
-                <span class="font-semibold text-slate-800">${o.clienteNome}</span>
+                <span class="font-semibold text-slate-800">${escapeHtml(formatarNomeClienteComCodigo(o.clienteNome, o.clienteId))}</span>
                 <span class="text-xs font-extrabold text-conecta-green bg-emerald-500/15 px-2 py-0.5 rounded-md">${formatBRL(o.valorTotal || 0)}</span>
                 <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-200 text-slate-700">${statusTxt}</span>
               </div>
@@ -6296,8 +6350,8 @@ function ehSmartphoneOuTablet() {
       if (!state.clientes.length) state.clientes = await carregarColecao('clientes');
       if (!state.produtos.length) state.produtos = await carregarColecao('produtos_kits');
       if (!state.clientes.length) { showToast("Cadastre pelo menos um cliente antes de criar um orçamento.", 'warning'); switchTab('clientes'); return; }
-      document.getElementById('orc-cliente').innerHTML = state.clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
-      document.getElementById('orc-catalogo-select').innerHTML = state.produtos.length ? state.produtos.map(p => `<option value="${p.id}">${p.nome} (${formatBRL(p.precoVenda)})</option>`).join('') : '<option value="">Sem catálogo</option>';
+      document.getElementById('orc-cliente').innerHTML = obterClientesComCodigoOrdenado().map(c => `<option value="${c.id}">${escapeHtml(formatarNomeClienteComCodigo(c.nome, c.id))}</option>`).join('');
+      document.getElementById('orc-catalogo-select').innerHTML = state.produtos.length ? obterProdutosComCodigoOrdenado().map(p => `<option value="${p.id}">${escapeHtml(formatarDescricaoItemComCodigo(p.nome, p.id))} (${formatBRL(p.precoVenda)})</option>`).join('') : '<option value="">Sem catálogo</option>';
       document.getElementById('form-orcamento').reset();
       document.getElementById('orc-id').value = id || '';
       const validadePadrao = new Date(); validadePadrao.setDate(validadePadrao.getDate() + 15);
@@ -6327,7 +6381,7 @@ function ehSmartphoneOuTablet() {
       const p = state.produtos.find(x => x.id === prodId);
       if (!p) return;
       if (state.itensOrcTemp.length === 1 && !state.itensOrcTemp[0].descricao) state.itensOrcTemp = [];
-      state.itensOrcTemp.push({ descricao: p.nome, qtd: 1, custoUnit: p.precoCusto || 0, valorUnit: p.precoVenda || 0, produtoId: p.id });
+      state.itensOrcTemp.push({ descricao: formatarDescricaoItemComCodigo(p.nome, p.id), qtd: 1, custoUnit: p.precoCusto || 0, valorUnit: p.precoVenda || 0, produtoId: p.id });
       renderItensOrcamento();
     };
     window.adicionarItemOrcamento = () => { state.itensOrcTemp.push({ descricao: '', qtd: 1, custoUnit: 0, valorUnit: 0, produtoId: null }); renderItensOrcamento(); };
@@ -6434,7 +6488,7 @@ function ehSmartphoneOuTablet() {
       try {
         const osId = `os_${Date.now()}`;
         const osNumero = await proximoNumero('ultimaOS', 'OS');
-        const resumoItens = (orc.itens || []).map(i => `• ${i.qtd}x ${i.descricao} (${formatBRL(i.valorUnit)})`).join('\n');
+        const resumoItens = (orc.itens || []).map(i => `• ${i.qtd}x ${escapeHtml(formatarDescricaoItemComCodigo(i.descricao, i.produtoId))} (${formatBRL(i.valorUnit)})`).join('\n');
         const agoraISO = new Date().toISOString();
         const dGarantia = new Date(dataAg + 'T12:00:00'); dGarantia.setDate(dGarantia.getDate() + 90);
         const cliEnd = orc.clienteEndereco || state.clientes.find(c => c.id === orc.clienteId)?.endereco || '';
@@ -6559,7 +6613,7 @@ function ehSmartphoneOuTablet() {
           </table>
 
           <div style="background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; font-size: 12px; line-height: 1.5;">
-            <div style="font-size: 13px; color: #0f172a;"><strong>Cliente:</strong> ${o.clienteNome}</div>
+            <div style="font-size: 13px; color: #0f172a;"><strong>Cliente:</strong> ${formatarNomeClienteComCodigo(o.clienteNome, o.clienteId)}</div>
             ${(cliDoc || cliTel) ? `<div style="color: #334155; margin-top: 2px;">${[cliDoc ? (cli.tipo === 'PJ' ? 'CNPJ: ' + cliDoc : 'CPF: ' + cliDoc) : '', cliTel ? 'Telefone: ' + cliTel : ''].filter(Boolean).join(' &nbsp;|&nbsp; ')}</div>` : ''}
             ${cliEnd ? `<div style="color: #334155; margin-top: 2px;"><strong>Endereço:</strong> ${cliEnd}</div>` : ''}
             <div style="color: #334155; margin-top: 2px;"><strong>Área / Serviço:</strong> ${catLabel} &nbsp;|&nbsp; <strong>Status:</strong> ${statusLabel}</div>
@@ -6787,7 +6841,7 @@ function ehSmartphoneOuTablet() {
         return `
         <div class="bg-white p-4 rounded-xl shadow-sm border ${o.status === 'recusado' ? 'border-red-300' : 'border-slate-200'} space-y-2.5">
           <div class="flex justify-between items-center"><span class="font-bold text-conecta-emerald">${o.numero}</span><span class="text-xs px-2.5 py-0.5 rounded-full font-semibold ${badgeCor}">${statusLabel}</span></div>
-          <h3 class="font-bold text-slate-800">${o.clienteNome}</h3>
+          <h3 class="font-bold text-slate-800">${escapeHtml(formatarNomeClienteComCodigo(o.clienteNome, o.clienteId))}</h3>
           <p class="text-xs text-slate-500">${(o.itens || []).length} item(ns) • ${(o.fotos || []).length} foto(s) • Lucro est.: <strong class="text-conecta-green">${formatBRL(o.lucroEstimado)}</strong></p>
           ${audit ? `<p class="text-[10px] text-slate-500 uppercase tracking-wide">${audit}</p>` : ''}
           ${linhasHistorico ? `<div class="bg-slate-50 border border-slate-200 rounded-lg p-2 space-y-0.5">${linhasHistorico}</div>` : ''}
@@ -6929,7 +6983,7 @@ function ehSmartphoneOuTablet() {
       if (!state.usuarios.length) state.usuarios = await carregarColecao('usuarios');
       if (!state.clientes.length) { showToast("Cadastre um cliente primeiro.", 'warning'); switchTab('clientes'); return; }
       const selCli = document.getElementById('os-cliente');
-      selCli.innerHTML = state.clientes.map(c => `<option value="${c.id}">${c.nome}</option>`).join('');
+      selCli.innerHTML = obterClientesComCodigoOrdenado().map(c => `<option value="${c.id}">${escapeHtml(formatarNomeClienteComCodigo(c.nome, c.id))}</option>`).join('');
       selCli.onchange = atualizarRotaModalOS;
 
       document.getElementById('form-os').reset();
@@ -7495,7 +7549,7 @@ function ehSmartphoneOuTablet() {
         itens: (o.itens && o.itens.length)
           ? o.itens
           : [{
-              descricao: `SERVIÇO CONCLUÍDO (${o.numero}) — ${o.relato || o.laudo || 'Serviço executado e concluído'}${o.laudo ? '\nLaudo: ' + o.laudo : ''}`,
+              descricao: formatarDescricaoItemComCodigo(`SERVIÇO CONCLUÍDO (${o.numero}) — ${o.relato || o.laudo || 'Serviço executado e concluído'}${o.laudo ? '\nLaudo: ' + o.laudo : ''}`, (o.itens && o.itens[0] && o.itens[0].produtoId) || ''),
               qtd: 1,
               valorUnit: Number(o.valorTotal || 0)
             }],
@@ -7699,7 +7753,7 @@ function ehSmartphoneOuTablet() {
             </div>
             <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${o.status === 'concluida' ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400'}">${o.status.replace('_', ' ').toUpperCase()}</span>
           </div>
-          <h3 class="font-bold text-slate-800">${o.clienteNome}</h3>
+          <h3 class="font-bold text-slate-800">${escapeHtml(formatarNomeClienteComCodigo(o.clienteNome, o.clienteId))}</h3>
           <p class="text-xs text-slate-500">${o.categoria === 'seguranca' ? 'Segurança/CFTV' : 'Climatização'} • Data: <strong>${formatarDataBR(o.dataAgendamento)}</strong> • Garantia até: <strong>${formatarDataBR(o.garantiaAte)}</strong></p>
           <p class="text-xs text-slate-600">Técnico: <strong>${o.tecnico || 'Não atribuído'}</strong>${tempoCampo ? ` • Tempo execução: <strong class="text-blue-500">${tempoCampo}</strong>` : ''}</p>
           <p class="text-xs text-slate-700 whitespace-pre-line">${o.relato || ''}</p>
@@ -7772,7 +7826,7 @@ function ehSmartphoneOuTablet() {
             ${assinaturaDataUrl
               ? `<img src="${assinaturaDataUrl}" style="height: 64px; margin: 0 auto; border-bottom: 1px solid #0f172a; display: block;" />`
               : `<div style="height: 52px; border-bottom: 1px solid #0f172a; width: 260px; margin: 0 auto;"></div>`}
-            <div style="font-size: 11px; color: #334155; margin-top: 6px; font-weight: 700;">Assinatura do Cliente — ${o.clienteNome}</div>
+            <div style="font-size: 11px; color: #334155; margin-top: 6px; font-weight: 700;">Assinatura do Cliente — ${formatarNomeClienteComCodigo(o.clienteNome, o.clienteId)}</div>
           </div>`
         ].filter(Boolean);
 
