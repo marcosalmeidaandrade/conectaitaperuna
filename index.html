@@ -1781,7 +1781,7 @@
         <div id="os-cards-status" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
         <div id="os-cards-categoria" class="grid grid-cols-3 gap-2.5"></div>
         <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs">
-          <input id="busca-os" oninput="renderOS()" type="text" placeholder="Buscar por nº da OS, cliente, técnico ou relato..." class="flex-1 min-w-[210px] border rounded-lg px-3 py-1.5 text-xs" />
+          <input id="busca-os" oninput="renderOSDebounced()" type="text" placeholder="Buscar por nº da OS, cliente, técnico ou relato..." class="flex-1 min-w-[210px] border rounded-lg px-3 py-1.5 text-xs" />
           <div class="flex items-center gap-2">
             <label class="font-bold text-slate-700">Técnico:</label>
             <select id="filtro-os-tecnico" onchange="renderOS()" class="border rounded-lg px-3 py-1.5 text-xs font-semibold">
@@ -1807,7 +1807,7 @@
         <input type="hidden" id="filtro-orc-status" value="todos" />
         <div id="orc-cards-status" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
         <div class="bg-white p-3 rounded-xl border border-slate-200 mt-3">
-          <input id="busca-orcamento" oninput="renderOrcamentos()" type="text" placeholder="Buscar por nº do orçamento, cliente ou item..." class="w-full border rounded-lg px-3 py-1.5 text-xs" />
+          <input id="busca-orcamento" oninput="renderOrcamentosDebounced()" type="text" placeholder="Buscar por nº do orçamento, cliente ou item..." class="w-full border rounded-lg px-3 py-1.5 text-xs" />
         </div>
       </div>
 
@@ -1975,7 +1975,7 @@
       </div>
 
       <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2.5 text-xs">
-        <input id="busca-financeiro" oninput="renderFinanceiro()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="flex-1 min-w-[210px] border rounded-lg px-3.5 py-2 text-xs" />
+        <input id="busca-financeiro" oninput="renderFinanceiroDebounced()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="flex-1 min-w-[210px] border rounded-lg px-3.5 py-2 text-xs" />
         <div class="flex items-center gap-2">
           <label class="font-bold text-slate-700">Origem / Grupo:</label>
           <select id="filtro-fin-origem" onchange="renderFinanceiro()" class="border rounded-lg px-3 py-2 text-xs font-semibold">
@@ -3119,7 +3119,38 @@
         const abaAtiva = document.querySelector('.tab-content.active')?.id?.replace('tab-', '') || 'painel';
         ativarSincronizacaoAba(abaAtiva);
       } else {
-        verificarSessaoInicial();
+    
+    window.abrirOSDoOrcamento = (osId, osNumero = '') => {
+      if (!osId) {
+        showToast('Nenhuma OS vinculada a este orçamento ainda.', 'warning');
+        return;
+      }
+      switchTab('os');
+      setTimeout(() => {
+        if (typeof editarOS === 'function') {
+          editarOS(osId);
+        } else {
+          showToast(`Abra a ${osNumero || 'OS'} na aba Agenda & OS.`, 'info');
+        }
+      }, 220);
+    };
+
+
+    function jaLancadoFinanceiroOS(osId, osNumero = '') {
+      if (!osId && !osNumero) return false;
+      return (state.financeiro || []).some(f => {
+        const mesmaOrigem = osId && (f.origemId === osId || String(f.id || '').includes(osId));
+        const mesmoNumeroNoTexto = osNumero && typeof f.descricao === 'string' && f.descricao.includes(osNumero) && (f.origemTipo === 'os' || f.origemTipo === 'ordem_servico' || String(f.id || '').startsWith('fin_os_'));
+        return !!(mesmaOrigem || mesmoNumeroNoTexto);
+      });
+    }
+    window.jaLancadoFinanceiroOS = jaLancadoFinanceiroOS;
+
+    verificarSessaoInicial();
+    window.renderOSDebounced = criarDebounce(() => { if (typeof renderOS === 'function') renderOS(); }, 160);
+    window.renderOrcamentosDebounced = criarDebounce(() => { if (typeof renderOrcamentos === 'function') renderOrcamentos(); }, 160);
+    window.renderFinanceiroDebounced = criarDebounce(() => { if (typeof renderFinanceiro === 'function') renderFinanceiro(); }, 160);
+
       }
     };
 
@@ -3378,6 +3409,15 @@
     }
     window.escapeHtml = escapeHtml;
     window.escapeAttr = escapeAttr;
+    function criarDebounce(fn, delayMs = 180) {
+      let timer = null;
+      return (...args) => {
+        clearTimeout(timer);
+        timer = setTimeout(() => fn(...args), delayMs);
+      };
+    }
+    window.criarDebounce = criarDebounce;
+
 
 
     window.aplicarMascaraCPF = (el) => { el.value = formatarCPF(el.value); };
@@ -6814,6 +6854,11 @@ function ehSmartphoneOuTablet() {
     };
 
     window.lancarOSNoFinanceiro = async (osId) => {
+      const _osCheck = (state.os || []).find(x => x.id === osId);
+      if (_osCheck && (_osCheck.lancadoFinanceiro || jaLancadoFinanceiroOS(_osCheck.id, _osCheck.numero))) {
+        showToast(`${_osCheck.numero} já possui lançamento financeiro registrado.`, 'warning');
+        return;
+      }
       const o = state.os.find(x => x.id === osId);
       if (!o || o.lancadoFinanceiro) return;
       const parcelas = await pedirNumeroParcelas(
