@@ -2397,7 +2397,11 @@
       </div>
       <form id="form-cliente" onsubmit="salvarCliente(event)" class="space-y-4 text-sm">
         <input type="hidden" id="cli-id" />
-        <div class="grid grid-cols-3 gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+          <div>
+            <label class="block font-medium mb-1">Código Cliente</label>
+            <input id="cli-codigo" type="text" readonly class="w-full border rounded-lg px-3 py-2 font-mono font-bold bg-slate-100 cursor-not-allowed" />
+          </div>
           <div>
             <label class="block font-medium mb-1">Tipo</label>
             <select id="cli-tipo" onchange="atualizarMascaraDocCliente()" class="w-full border rounded-lg px-3 py-2">
@@ -2405,7 +2409,7 @@
               <option value="PJ">Pessoa Jurídica</option>
             </select>
           </div>
-          <div class="col-span-2">
+          <div class="sm:col-span-2">
             <label class="block font-medium mb-1">Nome / Razão Social *</label>
             <input id="cli-nome" required class="w-full border rounded-lg px-3 py-2" />
           </div>
@@ -2488,6 +2492,17 @@
               <label class="block text-xs text-slate-600">Próxima Preventiva (Alerta)</label>
               <input id="cli-proxima-prev" type="date" class="w-full border bg-white rounded-lg px-3 py-1.5" />
             </div>
+          </div>
+        </div>
+
+        <div class="border rounded-xl p-3.5 bg-rose-50/60 border-rose-200 space-y-2.5">
+          <label class="flex items-center gap-2 font-bold text-rose-700 cursor-pointer">
+            <input type="checkbox" id="cli-inativo" onchange="alternarCampoMotivoCliente()" class="rounded h-4 w-4" />
+            Desativar cliente (bloqueia qualquer movimentação / negociação)
+          </label>
+          <div id="cli-motivo-box" class="hidden space-y-1">
+            <label class="block text-xs font-bold text-rose-800 uppercase">Motivo da desativação (obrigatório) *</label>
+            <textarea id="cli-motivo-inativacao" rows="2" placeholder="Ex: Débito anterior não recebido / inadimplência sem acordo..." class="w-full border border-rose-300 bg-white rounded-lg px-3 py-2 text-sm"></textarea>
           </div>
         </div>
 
@@ -3596,22 +3611,22 @@
     window.abrirLoginColaborador = () => {
       const loginScreen = document.getElementById('login-screen');
       const erroEl = document.getElementById('login-erro');
-      const senhaEl = document.getElementById('login-senha');
+      const usuarioEl = document.getElementById('login-usuario');
       if (erroEl) erroEl.classList.add('hidden');
       document.getElementById('form-login')?.reset();
       if (loginScreen) {
         loginScreen.classList.remove('hidden');
         loginScreen.classList.add('flex');
       }
-      const focarSenha = () => {
-        if (!senhaEl) return;
-        senhaEl.focus({ preventScroll: true });
-        try { senhaEl.setSelectionRange(0, senhaEl.value.length); } catch (e) {}
+      const focarUsuario = () => {
+        if (!usuarioEl) return;
+        usuarioEl.focus({ preventScroll: true });
+        try { usuarioEl.setSelectionRange(0, usuarioEl.value.length); } catch (e) {}
       };
       requestAnimationFrame(() => {
-        focarSenha();
-        setTimeout(focarSenha, 90);
-        setTimeout(focarSenha, 220);
+        focarUsuario();
+        setTimeout(focarUsuario, 90);
+        setTimeout(focarUsuario, 220);
       });
     };
 
@@ -3896,7 +3911,7 @@
       document.querySelectorAll('[data-admin-only="true"]').forEach(el => {
         el.style.display = usuario.isAdmin ? '' : 'none';
       });
-      try { await carregarConfigEmpresa(); } catch (e) {}
+      try { await carregarConfigEmpresa(); await carregarCodigosHistoricos(); } catch (e) {}
       reiniciarTimerInatividade();
       switchTab('painel');
     }
@@ -5451,14 +5466,260 @@ function ehSmartphoneOuTablet() {
       return totalParcelas;
     }
 
+
+    async function registrarCodigosUtilizados(escopo, codigos = []) {
+      const limpos = (codigos || []).map(c => String(c || '').trim()).filter(Boolean);
+      if (!limpos.length || !navigator.onLine) return;
+      try {
+        const ref = doc(db, 'configuracoes', 'codigos_fixos');
+        const snap = await getDoc(ref);
+        const atual = snap.exists() ? snap.data() : {};
+        const listaAntiga = Array.isArray(atual[escopo]) ? atual[escopo] : [];
+        const unicos = Array.from(new Set([...listaAntiga, ...limpos]));
+        if (unicos.length !== listaAntiga.length) {
+          await setDoc(ref, { [escopo]: unicos, atualizadoEm: new Date().toISOString() }, { merge: true });
+        }
+        if (escopo === 'clientes') state._codigosHistoricosClientes = unicos;
+        if (escopo === 'produtos_kits') state._codigosHistoricosProdutos = unicos;
+      } catch (e) {}
+    }
+
+    async function carregarCodigosHistoricos() {
+      if (!navigator.onLine) return;
+      try {
+        const snap = await getDoc(doc(db, 'configuracoes', 'codigos_fixos'));
+        if (snap.exists()) {
+          const d = snap.data();
+          state._codigosHistoricosClientes = Array.isArray(d.clientes) ? d.clientes : [];
+          state._codigosHistoricosProdutos = Array.isArray(d.produtos_kits) ? d.produtos_kits : [];
+        }
+      } catch (e) {}
+    }
+
+    function extrairTimestampCriacaoCliente(item) {
+      if (!item) return Number.MAX_SAFE_INTEGER;
+      if (item.criadoEm) {
+        const t = new Date(item.criadoEm).getTime();
+        if (!isNaN(t)) return t;
+      }
+      if (item.atualizadoEm) {
+        const t = new Date(item.atualizadoEm).getTime();
+        if (!isNaN(t)) return t;
+      }
+      const mId = String(item.id || '').match(/(\d{10,})/);
+      if (mId) return Number(mId[1]);
+      return Number.MAX_SAFE_INTEGER;
+    }
+
+    function obterClientesComCodigoOrdenado() {
+      const lista = Array.isArray(state.clientes) ? [...state.clientes] : [];
+      const porCriacao = [...lista].sort((a, b) => {
+        const numA = obterNumeroOrdemCodigo(a.codigoInterno || a.codigo);
+        const numB = obterNumeroOrdemCodigo(b.codigoInterno || b.codigo);
+        if (numA !== null && numB !== null && numA !== numB) return numA - numB;
+        if (numA !== null && numB === null) return -1;
+        if (numA === null && numB !== null) return 1;
+        const tsA = extrairTimestampCriacaoCliente(a);
+        const tsB = extrairTimestampCriacaoCliente(b);
+        if (tsA !== tsB) return tsA - tsB;
+        return String(a.id || '').localeCompare(String(b.id || ''));
+      });
+
+      const usados = new Set();
+      porCriacao.forEach(c => {
+        const raw = String(c.codigoInterno || c.codigo || '').trim();
+        const numRaw = obterNumeroOrdemCodigo(raw);
+        if (raw && numRaw !== null) usados.add(numRaw);
+      });
+      (state._codigosHistoricosClientes || []).forEach(raw => {
+        const numRaw = obterNumeroOrdemCodigo(raw);
+        if (numRaw !== null) usados.add(numRaw);
+      });
+
+      let proxSeq = 1;
+      const enriquecidos = porCriacao.map(c => {
+        const raw = String(c.codigoInterno || c.codigo || '').trim();
+        const numRaw = obterNumeroOrdemCodigo(raw);
+        let codigoEfetivo = raw;
+        let ordemNum = numRaw;
+        if (!codigoEfetivo) {
+          while (usados.has(proxSeq)) proxSeq++;
+          ordemNum = proxSeq;
+          codigoEfetivo = String(proxSeq).padStart(4, '0');
+          usados.add(proxSeq);
+          proxSeq++;
+        } else if (ordemNum === null) {
+          ordemNum = Number.MAX_SAFE_INTEGER;
+        }
+        return { ...c, codigoInterno: codigoEfetivo, _ordemCodigoNum: ordemNum };
+      });
+
+      return enriquecidos.sort((a, b) => {
+        if (a._ordemCodigoNum !== b._ordemCodigoNum) return a._ordemCodigoNum - b._ordemCodigoNum;
+        return String(a.codigoInterno || '').localeCompare(String(b.codigoInterno || ''), 'pt-BR', { numeric: true });
+      });
+    }
+
+    function proximoCodigoClienteNumerico(ignorarId = null) {
+      const lista = obterClientesComCodigoOrdenado().filter(c => c.id !== ignorarId);
+      let maior = 0;
+      lista.forEach(c => {
+        const n = obterNumeroOrdemCodigo(c.codigoInterno || c.codigo);
+        if (n !== null && n > maior) maior = n;
+      });
+      (state._codigosHistoricosClientes || []).forEach(cod => {
+        const n = obterNumeroOrdemCodigo(cod);
+        if (n !== null && n > maior) maior = n;
+      });
+      return String(maior + 1).padStart(4, '0');
+    }
+
+    window.alternarCampoMotivoCliente = () => {
+      const marcado = !!document.getElementById('cli-inativo')?.checked;
+      const box = document.getElementById('cli-motivo-box');
+      const txt = document.getElementById('cli-motivo-inativacao');
+      if (box) box.classList.toggle('hidden', !marcado);
+      if (txt) txt.required = marcado;
+    };
+
+    async function buscarContasReceberCliente(cliente) {
+      if (!cliente) return [];
+      let finLista = Array.isArray(state.financeiro) ? [...state.financeiro] : [];
+      if (!finLista.length && navigator.onLine) {
+        try { finLista = await carregarColecao('financeiro'); state.financeiro = finLista; } catch (e) {}
+      }
+      const osCliIds = new Set((state.os || []).filter(o => o.clienteId === cliente.id).map(o => o.id));
+      const nomeLower = String(cliente.nome || '').trim().toLowerCase();
+      return finLista.filter(f => {
+        if ((f.tipo || 'receita') !== 'receita') return false;
+        if (f.status === 'pago') return false;
+        const porClienteId = f.clienteId && f.clienteId === cliente.id;
+        const porContrato = f.contratoClienteId && f.contratoClienteId === cliente.id;
+        const porOS = f.origemId && osCliIds.has(f.origemId);
+        const porNome = nomeLower && String(f.descricao || '').toLowerCase().includes(nomeLower);
+        return !!(porClienteId || porContrato || porOS || porNome);
+      });
+    }
+
+    async function verificarBloqueioCliente(clienteId) {
+      if (!clienteId) return false;
+      const cli = state.clientes.find(c => c.id === clienteId);
+      if (!cli || !cli.inativo) return false;
+      const contasAbertas = await buscarContasReceberCliente(cli);
+      const totalAberto = contasAbertas.reduce((acc, f) => acc + Number(f.valor || 0), 0);
+      const linhasFin = contasAbertas.length
+        ? contasAbertas.map(f => `• ${f.descricao || 'Lançamento'} — Venc.: ${formatarDataBR(f.vencimento)} — ${formatBRL(f.valor || 0)} (${(f.status || 'pendente').toUpperCase()})`).join('\n')
+        : 'Nenhuma conta a receber pendente encontrada no Financeiro.';
+
+      await confirmarAcao({
+        titulo: `Cliente Desativado: ${cli.nome}`,
+        mensagem: `Não é possível realizar movimentação ou negociação para este cliente.\n\nMotivo da desativação:\n"${cli.motivoInativacao || 'Não informado'}"\n\nContas a Receber no Financeiro (${contasAbertas.length} • Total: ${formatBRL(totalAberto)}):\n${linhasFin}`,
+        textoConfirmar: 'Entendi',
+        perigoso: true
+      });
+      return true;
+    }
+
+    window.toggleDesativarClienteRapido = async (cliId) => {
+      const cli = state.clientes.find(x => x.id === cliId);
+      if (!cli) return;
+      if (cli.inativo) {
+        const ok = await confirmarAcao({
+          titulo: 'Reativar Cliente',
+          mensagem: `Deseja reativar o cliente "${cli.nome}" (#${cli.codigoInterno || cli.codigo || ''}) para permitir novas movimentações?`,
+          textoConfirmar: 'Reativar Cliente'
+        });
+        if (!ok) return;
+        try {
+          await salvarDocumento('clientes', cli.id, {
+            inativo: false,
+            motivoInativacao: '',
+            atualizadoPor: state.usuarioAtual?.nome || '',
+            atualizadoEm: new Date().toISOString()
+          });
+          showToast(`Cliente ${cli.nome} reativado!`, 'success');
+        } catch (err) {}
+        return;
+      }
+
+      const contasAbertas = await buscarContasReceberCliente(cli);
+      const totalAberto = contasAbertas.reduce((acc, f) => acc + Number(f.valor || 0), 0);
+      const resumoFin = contasAbertas.length
+        ? `Contas a receber em aberto no Financeiro (${contasAbertas.length} • ${formatBRL(totalAberto)}):\n` +
+          contasAbertas.slice(0, 6).map(f => `• ${f.descricao} — Venc.: ${formatarDataBR(f.vencimento)} — ${formatBRL(f.valor)}`).join('\n')
+        : 'Nenhuma conta a receber em aberto encontrada no Financeiro.';
+
+      const motivoDigitado = await new Promise((resolve) => {
+        const modal = document.getElementById('modal-prompt');
+        const tituloEl = document.getElementById('prompt-titulo');
+        const msgEl = document.getElementById('prompt-mensagem');
+        const oldInp = document.getElementById('prompt-input');
+        const txtArea = document.createElement('textarea');
+        txtArea.id = 'prompt-motivo-cliente';
+        txtArea.rows = 3;
+        txtArea.placeholder = 'Informe obrigatoriamente o motivo da desativação...';
+        txtArea.className = 'w-full border rounded-xl px-3 py-2 text-sm';
+        oldInp.classList.add('hidden');
+        oldInp.parentNode.insertBefore(txtArea, oldInp.nextSibling);
+
+        tituloEl.textContent = `Desativar Cliente: ${cli.nome}`;
+        msgEl.textContent = `${resumoFin}\n\nInforme o motivo obrigatório da desativação:`;
+        const btnOk = document.getElementById('prompt-btn-ok');
+        const btnCancel = document.getElementById('prompt-btn-cancelar');
+
+        const fechar = (val) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          txtArea.remove();
+          oldInp.classList.remove('hidden');
+          btnOk.onclick = null;
+          btnCancel.onclick = null;
+          resolve(val);
+        };
+
+        btnOk.onclick = () => {
+          const v = txtArea.value.trim();
+          if (!v) {
+            showToast('O motivo da desativação é obrigatório!', 'warning');
+            txtArea.focus();
+            return;
+          }
+          fechar(v);
+        };
+        btnCancel.onclick = () => fechar(null);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => txtArea.focus(), 60);
+      });
+
+      if (!motivoDigitado) return;
+      try {
+        await salvarDocumento('clientes', cli.id, {
+          inativo: true,
+          motivoInativacao: motivoDigitado,
+          inativadoEm: new Date().toISOString(),
+          inativadoPor: state.usuarioAtual?.nome || '',
+          atualizadoPor: state.usuarioAtual?.nome || '',
+          atualizadoEm: new Date().toISOString()
+        });
+        showToast(`Cliente ${cli.nome} desativado. Movimentações bloqueadas.`, 'warning');
+      } catch (err) {
+        if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao desativar cliente.', 'error');
+      }
+    };
+
     window.abrirModalCliente = (id = null) => {
       document.getElementById('form-cliente').reset();
       document.getElementById('cli-id').value = id || '';
       document.getElementById('cli-monit-inicio').value = new Date().toISOString().split('T')[0];
       document.getElementById('cli-monit-meses').value = 12;
+      document.getElementById('cli-inativo').checked = false;
+      document.getElementById('cli-motivo-inativacao').value = '';
       if (id) {
-        const c = state.clientes.find(x => x.id === id);
+        const ordenados = obterClientesComCodigoOrdenado();
+        const c = ordenados.find(x => x.id === id) || state.clientes.find(x => x.id === id);
         if (c) {
+          document.getElementById('cli-codigo').value = c.codigoInterno || c.codigo || '';
           document.getElementById('cli-tipo').value = c.tipo || 'PF';
           document.getElementById('cli-nome').value = c.nome || '';
           document.getElementById('cli-doc').value = c.tipo === 'PJ' ? formatarCNPJ(c.documento || '') : formatarCPF(c.documento || '');
@@ -5474,8 +5735,13 @@ function ehSmartphoneOuTablet() {
           document.getElementById('cli-monit-dia').value = c.monitoramentoDia || 10;
           document.getElementById('cli-monit-inicio').value = c.monitoramentoInicio || new Date().toISOString().split('T')[0];
           document.getElementById('cli-monit-meses').value = c.monitoramentoMeses || 12;
+          document.getElementById('cli-inativo').checked = !!c.inativo;
+          document.getElementById('cli-motivo-inativacao').value = c.motivoInativacao || '';
         }
+      } else {
+        document.getElementById('cli-codigo').value = proximoCodigoClienteNumerico();
       }
+      alternarCampoMotivoCliente();
       atualizarMascaraDocCliente();
       atualizarResumoContratoCliente();
       abrirModal('modal-cliente');
@@ -5483,11 +5749,23 @@ function ehSmartphoneOuTablet() {
 
     window.salvarCliente = async (e) => {
       e.preventDefault();
-      const id = document.getElementById('cli-id').value || `cli_${Date.now()}`;
+      const idExistente = document.getElementById('cli-id').value;
+      const id = idExistente || `cli_${Date.now()}`;
+      const antigo = state.clientes.find(x => x.id === idExistente);
+      const codigoInterno = antigo
+        ? (antigo.codigoInterno || antigo.codigo || proximoCodigoClienteNumerico(idExistente))
+        : proximoCodigoClienteNumerico(null);
       const tipo = document.getElementById('cli-tipo').value;
       const nome = document.getElementById('cli-nome').value.trim();
       const telefone = document.getElementById('cli-tel').value.replace(/\D/g, '').slice(0, 11);
-      const monitoramentoAtivo = document.getElementById('cli-monit-ativo').checked;
+      const inativo = !!document.getElementById('cli-inativo')?.checked;
+      const motivoInativacao = String(document.getElementById('cli-motivo-inativacao')?.value || '').trim();
+      if (inativo && !motivoInativacao) {
+        showToast('Informe obrigatoriamente o motivo da desativação do cliente.', 'warning');
+        document.getElementById('cli-motivo-inativacao')?.focus();
+        return;
+      }
+      const monitoramentoAtivo = inativo ? false : document.getElementById('cli-monit-ativo').checked;
       const monitoramentoPlano = document.getElementById('cli-monit-plano').value.trim() || 'Contrato de Manutenção';
       const monitoramentoValor = Number(document.getElementById('cli-monit-valor').value || 0);
       const monitoramentoDia = Math.max(1, Math.min(28, Number(document.getElementById('cli-monit-dia').value || 10)));
@@ -5502,6 +5780,7 @@ function ehSmartphoneOuTablet() {
       setLoading(true, monitoramentoAtivo ? 'Salvando cliente e provisionando contrato...' : 'Salvando cliente...');
       try {
         await salvarDocumento('clientes', id, {
+          codigoInterno,
           tipo, nome,
           documento: document.getElementById('cli-doc').value.replace(/\D/g, ''),
           telefone,
@@ -5526,9 +5805,15 @@ function ehSmartphoneOuTablet() {
           monitoramentoDia,
           monitoramentoInicio,
           monitoramentoMeses,
+          inativo,
+          motivoInativacao: inativo ? motivoInativacao : '',
+          inativadoEm: inativo ? (antigo?.inativadoEm || new Date().toISOString()) : null,
+          inativadoPor: inativo ? (antigo?.inativadoPor || (state.usuarioAtual?.nome || '')) : '',
+          criadoEm: antigo?.criadoEm || new Date().toISOString(),
           atualizadoPor: state.usuarioAtual?.nome || '',
           atualizadoEm: new Date().toISOString()
         });
+        await registrarCodigosUtilizados('clientes', [codigoInterno]);
 
         const qtdProvisionada = await provisionarContratoClienteNoFinanceiro({
           clienteId: id,
@@ -5616,16 +5901,54 @@ function ehSmartphoneOuTablet() {
       }
     };
 
+    let _codigosClientesAutoGerados = new Set();
+
     window.renderClientes = () => {
-      const q = (document.getElementById('busca-cliente').value || '').toLowerCase();
-      const filtrados = state.clientes.filter(c => (c.nome || '').toLowerCase().includes(q) || (c.documento || '').includes(q) || (c.equipamentos || '').toLowerCase().includes(q));
+      const q = String(document.getElementById('busca-cliente').value || '').trim().toLowerCase();
+      const baseOrdenada = obterClientesComCodigoOrdenado();
+
+      if (navigator.onLine && state.usuarioAtual) {
+        const novosCodigos = [];
+        baseOrdenada.forEach(c => {
+          const jaTemNoBanco = !!(c.codigo && String(c.codigo).trim()) || !!(state.clientes.find(x => x.id === c.id)?.codigoInterno);
+          if (c.codigoInterno) novosCodigos.push(c.codigoInterno);
+          if (!jaTemNoBanco && c.codigoInterno && !_codigosClientesAutoGerados.has(c.id)) {
+            _codigosClientesAutoGerados.add(c.id);
+            salvarDocumento('clientes', c.id, {
+              codigoInterno: c.codigoInterno,
+              criadoEm: c.criadoEm || new Date().toISOString()
+            }).catch(() => {});
+          }
+        });
+        if (novosCodigos.length) registrarCodigosUtilizados('clientes', novosCodigos);
+      }
+
+      const filtrados = baseOrdenada.filter(c => {
+        if (!q) return true;
+        const codTxt = String(c.codigoInterno || c.codigo || '').toLowerCase();
+        const numSemZero = codTxt.replace(/^0+/, '');
+        const qSemZero = q.replace(/^0+/, '');
+        const bateCodigo = codTxt.includes(q) || (numSemZero && qSemZero && numSemZero.includes(qSemZero));
+        return bateCodigo || (c.nome || '').toLowerCase().includes(q) || (c.documento || '').includes(q) || (c.equipamentos || '').toLowerCase().includes(q) || (c.motivoInativacao || '').toLowerCase().includes(q);
+      });
+
       document.getElementById('lista-clientes').innerHTML = filtrados.map(c => {
         const safeId = escapeAttr(c.id);
         const safeNomeAttr = escapeAttr(c.nome || 'Cliente');
+        const codExibicao = c.codigoInterno || c.codigo || '';
+        const estaInativo = !!c.inativo;
         return `
-        <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between gap-3">
+        <div class="bg-white p-4 rounded-xl shadow-sm border ${estaInativo ? 'border-rose-400 bg-rose-50/30' : 'border-slate-200'} flex flex-col justify-between gap-3">
           <div>
-            <div class="flex justify-between items-start"><h3 class="font-bold text-slate-800">${escapeHtml(c.nome)}</h3><span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-semibold">${escapeHtml(c.tipo)}</span></div>
+            <div class="flex justify-between items-start gap-2">
+              <div>
+                ${codExibicao ? `<span class="inline-block text-[11px] font-mono font-extrabold px-2 py-0.5 rounded bg-emerald-500/15 text-conecta-emerald border border-conecta-green/30 mb-1">#${escapeHtml(codExibicao)}</span>` : ''}
+                ${estaInativo ? `<span class="inline-block text-[11px] font-extrabold px-2 py-0.5 rounded bg-rose-500/15 text-rose-600 border border-rose-400/40 mb-1 ml-1">DESATIVADO</span>` : ''}
+                <h3 class="font-bold text-slate-800">${escapeHtml(c.nome)}</h3>
+              </div>
+              <span class="text-xs px-2 py-0.5 rounded bg-slate-100 font-semibold shrink-0">${escapeHtml(c.tipo)}</span>
+            </div>
+            ${estaInativo ? `<p class="text-xs text-rose-700 bg-rose-500/10 border border-rose-300/60 rounded p-2 mt-1.5"><strong>Bloqueado para movimentações:</strong> ${escapeHtml(c.motivoInativacao || 'Sem motivo informado')}</p>` : ''}
             ${c.documento ? `<p class="text-xs text-slate-500 mt-0.5">${c.tipo === 'PJ' ? 'CNPJ: ' + escapeHtml(formatarCNPJ(c.documento)) : 'CPF: ' + escapeHtml(formatarCPF(c.documento))}</p>` : ''}
             ${c.telefone ? `<p class="text-xs text-slate-500">Tel: ${escapeHtml(formatarTelefone(c.telefone))}</p>` : ''}
             <p class="text-xs text-slate-500 mt-1">${escapeHtml(c.endereco || 'Endereço não informado')}</p>
@@ -5639,7 +5962,8 @@ function ehSmartphoneOuTablet() {
               <button onclick="abrirHistoricoCliente('${safeId}')" class="text-blue-500 font-semibold hover:underline">Histórico</button>
             </div>
             ${state.perfil === 'admin' ? `
-              <div class="flex items-center gap-2">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <button type="button" onclick="toggleDesativarClienteRapido('${safeId}')" class="px-2.5 py-1 rounded ${estaInativo ? 'bg-emerald-600 text-white' : 'bg-amber-500/15 text-amber-700'} font-semibold">${estaInativo ? 'Reativar' : 'Desativar'}</button>
                 <button onclick="abrirModalCliente('${safeId}')" class="px-2.5 py-1 rounded bg-slate-100 font-semibold text-slate-700">Editar</button>
                 <button data-del-id="${safeId}" data-del-nome="${safeNomeAttr}" onclick="excluirRegistro('clientes', this.dataset.delId, this.dataset.delNome)" class="px-2 py-1 rounded bg-red-500/15 text-red-500 font-semibold" title="Excluir cliente">🗑</button>
               </div>` : ''}
@@ -5815,17 +6139,26 @@ function ehSmartphoneOuTablet() {
         const n = obterNumeroOrdemCodigo(p.codigoInterno || p.codigo);
         if (n !== null && n > maior) maior = n;
       });
+      (state._codigosHistoricosProdutos || []).forEach(cod => {
+        const n = obterNumeroOrdemCodigo(cod);
+        if (n !== null && n > maior) maior = n;
+      });
       return String(maior + 1).padStart(4, '0');
     }
 
     window.abrirModalProduto = (id = null) => {
       document.getElementById('form-produto').reset();
       document.getElementById('prod-id').value = id || '';
+      const codInput = document.getElementById('prod-codigo');
       if (id) {
         const ordenados = obterProdutosComCodigoOrdenado();
         const p = ordenados.find(x => x.id === id) || state.produtos.find(x => x.id === id);
         if (p) {
-          document.getElementById('prod-codigo').value = p.codigoInterno || p.codigo || '';
+          const codFixo = p.codigoInterno || p.codigo || '';
+          codInput.value = codFixo;
+          codInput.readOnly = true;
+          codInput.disabled = true;
+          codInput.classList.add('bg-slate-100', 'cursor-not-allowed', 'opacity-80');
           document.getElementById('prod-tipo').value = p.tipo;
           document.getElementById('prod-cat').value = p.categoria;
           document.getElementById('prod-nome').value = p.nome;
@@ -5835,7 +6168,10 @@ function ehSmartphoneOuTablet() {
           document.getElementById('prod-minimo').value = p.estoqueMinimo || 0;
         }
       } else {
-        document.getElementById('prod-codigo').value = proximoCodigoProdutoNumerico();
+        codInput.value = proximoCodigoProdutoNumerico();
+        codInput.readOnly = true;
+        codInput.disabled = false;
+        codInput.classList.add('bg-slate-100', 'cursor-not-allowed');
       }
       abrirModal('modal-produto');
     };
@@ -5845,8 +6181,10 @@ function ehSmartphoneOuTablet() {
       const idExistente = document.getElementById('prod-id').value;
       const id = idExistente || `prod_${Date.now()}`;
       const antigo = state.produtos.find(x => x.id === idExistente);
-      const codigoDigitado = String(document.getElementById('prod-codigo')?.value || '').trim();
-      const codigoInterno = codigoDigitado || antigo?.codigoInterno || antigo?.codigo || proximoCodigoProdutoNumerico(idExistente);
+      // Código interno é fixo após criado e nunca pode ser alterado nem reutilizado
+      const codigoInterno = antigo
+        ? (antigo.codigoInterno || antigo.codigo || proximoCodigoProdutoNumerico(idExistente))
+        : proximoCodigoProdutoNumerico(null);
       try {
         await salvarDocumento('produtos_kits', id, {
           codigoInterno,
@@ -5861,6 +6199,7 @@ function ehSmartphoneOuTablet() {
           atualizadoPor: state.usuarioAtual?.nome || '',
           atualizadoEm: new Date().toISOString()
         });
+        await registrarCodigosUtilizados('produtos_kits', [codigoInterno]);
         fecharModal('modal-produto');
         showToast(`Item #${codigoInterno} salvo no catálogo!`, 'success');
       } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar item.', 'error'); }
@@ -6046,6 +6385,7 @@ function ehSmartphoneOuTablet() {
       const antigo = state.orcamentos.find(x => x.id === idExistente);
       const clienteId = document.getElementById('orc-cliente').value;
       const cliente = state.clientes.find(c => c.id === clienteId);
+      if (await verificarBloqueioCliente(clienteId)) return;
       const { total, lucro } = recalcularTotalOrcamento();
       const novoStatus = document.getElementById('orc-status').value;
       const motivoRecusa = novoStatus === 'recusado' ? document.getElementById('orc-motivo-recusa').value.trim() : (antigo?.motivoRecusa || '');
@@ -6998,6 +7338,7 @@ function ehSmartphoneOuTablet() {
       const antiga = state.os.find(x => x.id === idExistente);
       const clienteId = document.getElementById('os-cliente').value;
       const cliente = state.clientes.find(c => c.id === clienteId);
+      if (await verificarBloqueioCliente(clienteId)) return;
       const dataAg = document.getElementById('os-data').value;
       const statusNovo = document.getElementById('os-status').value;
       const garantiaDias = Number(document.getElementById('os-garantia-dias').value || 90);
@@ -7072,6 +7413,7 @@ function ehSmartphoneOuTablet() {
 
     window.lancarOSNoFinanceiro = async (osId) => {
       const _osCheck = (state.os || []).find(x => x.id === osId);
+      if (_osCheck?.clienteId && await verificarBloqueioCliente(_osCheck.clienteId)) return;
       if (_osCheck && (_osCheck.lancadoFinanceiro || jaLancadoFinanceiroOS(_osCheck.id, _osCheck.numero))) {
         showToast(`${_osCheck.numero} já possui lançamento financeiro registrado.`, 'warning');
         return;
