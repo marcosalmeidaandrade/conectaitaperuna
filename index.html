@@ -202,11 +202,13 @@
     body.theme-light #login-senha {
       caret-color: #006837 !important;
     }
-    #login-senha::placeholder {
+    #login-usuario::placeholder, #login-senha::placeholder {
       color: #94a3b8;
       opacity: 1;
+      letter-spacing: normal;
+      font-weight: 500;
     }
-    body:not(.theme-light) #login-senha::placeholder {
+    body:not(.theme-light) #login-usuario::placeholder, body:not(.theme-light) #login-senha::placeholder {
       color: #86efac !important;
       opacity: 0.75;
     }
@@ -1454,16 +1456,29 @@
       <form id="form-login" onsubmit="fazerLogin(event)" class="space-y-4 text-sm">
         <div>
           <label id="login-label" class="block text-slate-700 font-semibold mb-2 text-center">Digite sua senha de acesso</label>
+        <div>
+          <label id="login-usuario-label" class="block text-slate-700 font-semibold mb-1.5 text-center">Usuário ou E-mail de Acesso</label>
+          <input
+            id="login-usuario"
+            type="text"
+            autocomplete="username"
+            required
+            placeholder="Ex: MARCAO ou marcao@conecta.com"
+            class="w-full bg-white border border-sky-300 text-slate-900 text-center text-sm font-bold rounded-lg px-3 py-2.5 focus:outline-none focus:border-sky-500 transition-colors"
+          />
+          <p class="text-[11px] text-slate-500 text-center mt-1">Se digitar apenas o nome (ex.: MARCAO), o sistema completa <strong>@conecta.com</strong> automaticamente.</p>
+        </div>
+        <div>
+          <label id="login-label" class="block text-slate-700 font-semibold mb-1.5 text-center">Digite sua senha de acesso</label>
           <input
             id="login-senha"
             type="password"
-            inputmode="numeric"
-            maxlength="6"
+            autocomplete="current-password"
             required
-            placeholder="••••••"
-            oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)"
-            class="w-full bg-white border border-sky-300 text-slate-900 text-center text-2xl tracking-[0.5em] font-bold rounded-lg px-3 py-3 focus:outline-none focus:border-sky-500 transition-colors"
+            placeholder="Digite sua senha forte"
+            class="w-full bg-white border border-sky-300 text-slate-900 text-center text-base tracking-wider font-bold rounded-lg px-3 py-3 focus:outline-none focus:border-sky-500 transition-colors"
           />
+        </div>
         </div>
         <p id="login-erro" class="text-xs text-red-400 text-center hidden"></p>
         <button id="btn-entrar" type="submit" class="w-full bg-conecta-green hover:bg-conecta-emerald text-white font-bold py-2.5 rounded-lg transition shadow-lg">
@@ -2255,16 +2270,20 @@
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
-            <label class="block font-medium mb-1">Nome Curto / Login (máx. 10 caract.) *</label>
-            <input id="usu-nome" type="text" maxlength="10" required placeholder="Ex: MARCOS"
+            <label class="block font-medium mb-1">Nome Curto de Exibição (máx. 10 caract.) *</label>
+            <input id="usu-nome" type="text" maxlength="10" required placeholder="Ex: MARCÃO"
               class="w-full border rounded-lg px-3 py-2 uppercase font-semibold" />
           </div>
           <div>
-            <label class="block font-medium mb-1">Senha Numérica (até 6 números) *</label>
-            <input id="usu-senha" type="text" inputmode="numeric" maxlength="6" required placeholder="Ex: 123456"
-              oninput="this.value = this.value.replace(/\D/g, '').slice(0, 6)"
-              class="w-full border rounded-lg px-3 py-2 tracking-widest font-bold" />
+            <label class="block font-medium mb-1">E-mail Vinculado no Firebase Auth *</label>
+            <input id="usu-email" type="email" required placeholder="Ex: marcao@conecta.com"
+              onblur="if(!this.value.trim() && document.getElementById('usu-nome').value.trim()) this.value = normalizarLoginConectaEmail(document.getElementById('usu-nome').value);"
+              class="w-full border rounded-lg px-3 py-2 lowercase font-semibold" />
+            <p class="text-[11px] text-slate-500 mt-0.5">Use o e-mail cadastrado em Authentication (ex.: marcao@conecta.com).</p>
           </div>
+        </div>
+        <div class="hidden">
+          <input id="usu-senha" type="password" />
         </div>
 
         <div>
@@ -3011,6 +3030,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { initializeFirestore, memoryLocalCache, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -3028,6 +3048,7 @@
     const TEMPO_INATIVIDADE_MS = 3 * 60 * 1000;
 
     const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
     const db = initializeFirestore(app, { localCache: memoryLocalCache() });
 
     let activeUnsubscribe = null;
@@ -3687,26 +3708,48 @@
     }
 
     // =========================================================================
-    // 6. AUTENTICAÇÃO
+    // 6. AUTENTICAÇÃO VIA FIREBASE AUTHENTICATION (@conecta.com + SENHA FORTE)
     // =========================================================================
-    async function garantirAdminPadrao() {
-      try {
-        state.usuarios = await carregarColecao('usuarios');
-      } catch (err) {
-        if (err.message === 'OFFLINE_BLOCKED') throw err;
-        state.usuarios = [];
+    function normalizarIdentificadorAuth(entrada) {
+      const limpo = String(entrada || '').trim().toLowerCase();
+      if (!limpo) return '';
+      if (limpo.includes('@')) return limpo;
+      const semAcento = limpo
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/[^a-z0-9._-]/g, '');
+      return semAcento ? `${semAcento}@conecta.com` : '';
+    }
+    window.normalizarLoginConectaEmail = normalizarIdentificadorAuth;
+
+    function resolverUsuarioPorAuth(firebaseUser) {
+      const emailAuth = String(firebaseUser?.email || '').trim().toLowerCase();
+      const uidAuth = String(firebaseUser?.uid || '').trim();
+      const usuariosAtivos = (state.usuarios || []).filter(u => u.ativo !== false);
+
+      let encontrado = usuariosAtivos.find(u => uidAuth && String(u.authUid || '').trim() === uidAuth);
+      if (!encontrado && emailAuth) {
+        encontrado = usuariosAtivos.find(u => normalizarIdentificadorAuth(u.email || u.authEmail || u.nome) === emailAuth);
       }
-      if (!Array.isArray(state.usuarios) || state.usuarios.length === 0) {
-        const adminPadrao = {
-          nome: "ADMIN", nomeCompleto: "Administrador do Sistema", cpf: "", telefone: "",
-          cep: "", endereco: "", contatoEmergencia: "", telefoneEmergencia: "", senha: "123456",
-          isAdmin: true, ativo: true, criadoEm: new Date().toISOString()
+
+      if (!encontrado && emailAuth) {
+        const prefixo = emailAuth.split('@')[0] || 'COLABORADOR';
+        const ehAdminPadrao = emailAuth === 'admin@conecta.com' || prefixo.includes('admin') || prefixo.includes('marcos') || prefixo.includes('marcao');
+        encontrado = {
+          id: uidAuth || `auth_${prefixo}`,
+          uid: uidAuth,
+          authUid: uidAuth,
+          email: emailAuth,
+          nome: prefixo.toUpperCase().slice(0, 10),
+          nomeCompleto: emailAuth,
+          isAdmin: ehAdminPadrao,
+          ativo: true
         };
-        try {
-          await salvarDocumento('usuarios', 'usu_admin_inicial', adminPadrao);
-        } catch (e) {}
-        state.usuarios = [{ id: 'usu_admin_inicial', ...adminPadrao }];
+      } else if (encontrado && uidAuth && !encontrado.authUid) {
+        salvarDocumento('usuarios', encontrado.id, { authUid: uidAuth, email: emailAuth }).catch(() => {});
       }
+
+      return encontrado;
     }
 
     async function aplicarSessao(usuario) {
@@ -3734,52 +3777,55 @@
 
     window.fazerLogin = async (e) => {
       if (e && e.preventDefault) e.preventDefault();
+      const inputUsu = document.getElementById('login-usuario');
       const inputSenha = document.getElementById('login-senha');
-      const senha = String(inputSenha ? inputSenha.value : '').replace(/\D/g, '').trim();
+      const emailLogin = normalizarIdentificadorAuth(inputUsu ? inputUsu.value : '');
+      const senha = String(inputSenha ? inputSenha.value : '');
       const erroEl = document.getElementById('login-erro');
       const btn = document.getElementById('btn-entrar');
+
       if (erroEl) erroEl.classList.add('hidden');
-      if (btn) { btn.disabled = true; btn.textContent = "Verificando..."; }
+      if (btn) { btn.disabled = true; btn.textContent = "Autenticando..."; }
+
       try {
-        if (!senha) {
-          if (erroEl) { erroEl.textContent = "Digite sua senha numérica de acesso."; erroEl.classList.remove('hidden'); }
+        if (!emailLogin || !senha) {
+          if (erroEl) { erroEl.textContent = "Informe o usuário/e-mail e a senha de acesso."; erroEl.classList.remove('hidden'); }
           return;
         }
+        if (!garantirOnlineParaEscrita()) {
+          if (erroEl) { erroEl.textContent = "Sem conexão com a internet para autenticar."; erroEl.classList.remove('hidden'); }
+          return;
+        }
+
+        const cred = await signInWithEmailAndPassword(auth, emailLogin, senha);
         try {
-          await garantirAdminPadrao();
-        } catch (loadErr) {
-          if (loadErr.message === 'OFFLINE_BLOCKED') throw loadErr;
+          state.usuarios = await carregarColecao('usuarios');
+        } catch (errUsu) {
+          state.usuarios = [];
         }
-        let encontrado = (state.usuarios || []).find(u => String(u.senha || '').replace(/\D/g, '').trim() === senha);
-        if (!encontrado && senha === "123456") {
-          encontrado = {
-            id: 'usu_admin_fallback',
-            nome: "ADMIN",
-            nomeCompleto: "Administrador do Sistema",
-            senha: "123456",
-            isAdmin: true,
-            ativo: true
-          };
-        }
-        if (!encontrado) {
-          if (erroEl) { erroEl.textContent = "Senha inválida. Verifique e tente novamente."; erroEl.classList.remove('hidden'); }
+
+        const perfilUsuario = resolverUsuarioPorAuth(cred.user);
+        if (!perfilUsuario || perfilUsuario.ativo === false) {
+          await signOut(auth).catch(() => {});
+          if (erroEl) { erroEl.textContent = "Usuário sem permissão ativa no sistema. Contate o administrador."; erroEl.classList.remove('hidden'); }
           return;
         }
-        if (encontrado.ativo === false) {
-          if (erroEl) { erroEl.textContent = "Usuário desativado. Contate o administrador."; erroEl.classList.remove('hidden'); }
-          return;
-        }
-        await aplicarSessao(encontrado);
-        try { showToast(`Bem-vindo, ${encontrado.nome}!`, 'success'); } catch (tErr) {}
+
+        await aplicarSessao(perfilUsuario);
+        try { showToast(`Bem-vindo, ${perfilUsuario.nome}!`, 'success'); } catch (tErr) {}
       } catch (err) {
-        console.error("Erro no login:", err);
+        console.error("Erro no login Firebase Auth:", err);
+        let msgErro = "E-mail/usuário ou senha inválidos. Verifique e tente novamente.";
+        if (err?.code === 'auth/too-many-requests') {
+          msgErro = "Muitas tentativas falhas. Aguarde alguns instantes e tente novamente.";
+        } else if (err?.code === 'auth/network-request-failed' || err?.message === 'OFFLINE_BLOCKED') {
+          msgErro = "Sem conexão com a internet para autenticar.";
+        }
         if (erroEl) {
-          erroEl.textContent = err.message === 'OFFLINE_BLOCKED'
-            ? "Sem conexão com a internet para autenticar."
-            : "Não foi possível validar o acesso agora. Tente novamente.";
+          erroEl.textContent = msgErro;
           erroEl.classList.remove('hidden');
         }
-        try { showToast("Falha ao acessar o sistema.", "error"); } catch (tErr) {}
+        try { showToast("Falha ao autenticar.", "error"); } catch (tErr) {}
       } finally {
         if (btn) { btn.disabled = false; btn.textContent = "Entrar no Sistema"; }
       }
@@ -3787,25 +3833,35 @@
 
     window.fazerLogout = async () => {
       const ok = await confirmarAcao({ titulo: 'Sair do Sistema', mensagem: 'Deseja encerrar sua sessão agora?', textoConfirmar: 'Sair' });
-      if (ok) encerrarSessao(false);
+      if (ok) {
+        await signOut(auth).catch(() => {});
+        encerrarSessao(false);
+      }
     };
 
     async function verificarSessaoInicial() {
       try {
         if (!navigator.onLine) return;
-        await garantirAdminPadrao();
-        const savedId = sessionStorage.getItem('conecta_user_id');
-        if (savedId) {
-          const user = state.usuarios.find(u => u.id === savedId && u.ativo !== false);
-          if (user) await aplicarSessao(user);
-        }
+        onAuthStateChanged(auth, async (fbUser) => {
+          if (!fbUser) return;
+          if (state.usuarioAtual && state.usuarioAtual.authUid === fbUser.uid) return;
+          try {
+            state.usuarios = await carregarColecao('usuarios');
+          } catch (e) {
+            state.usuarios = [];
+          }
+          const perfilUsuario = resolverUsuarioPorAuth(fbUser);
+          if (perfilUsuario && perfilUsuario.ativo !== false) {
+            await aplicarSessao(perfilUsuario);
+          }
+        });
       } catch (e) {
-        console.error("Erro ao verificar sessão:", e);
+        console.error("Erro ao verificar sessão Auth:", e);
       }
     }
 
     // =========================================================================
-    // 7. MÓDULO USUÁRIOS (COM CEP / VIACEP)
+    // 7. MÓDULO USUÁRIOS (VÍNCULO COM E-MAIL @conecta.com + CEP / VIACEP)
     // =========================================================================
     function formatarAreaComissaoLabel(area) {
       if (area === 'climatizacao') return 'CLIMATIZAÇÃO';
@@ -3826,6 +3882,7 @@
     window.abrirModalUsuario = (id = null) => {
       document.getElementById('form-usuario').reset();
       document.getElementById('usu-id').value = id || '';
+      document.getElementById('usu-email').value = '';
       document.getElementById('usu-comissao-ativo').checked = false;
       document.getElementById('usu-comissao-area').value = 'todas';
       document.getElementById('usu-comissao-perc').value = 0;
@@ -3835,7 +3892,7 @@
         if (u) {
           document.getElementById('modal-usu-titulo').textContent = `Editar Usuário: ${u.nome}`;
           document.getElementById('usu-nome').value = u.nome || '';
-          document.getElementById('usu-senha').value = u.senha || '';
+          document.getElementById('usu-email').value = u.email || u.authEmail || normalizarIdentificadorAuth(u.nome || '');
           document.getElementById('usu-nome-completo').value = u.nomeCompleto || '';
           document.getElementById('usu-cpf').value = formatarCPF(u.cpf || '');
           document.getElementById('usu-telefone').value = formatarTelefone(u.telefone || '');
@@ -3858,7 +3915,8 @@
       e.preventDefault();
       const id = document.getElementById('usu-id').value || `usu_${Date.now()}`;
       const nome = document.getElementById('usu-nome').value.trim().toUpperCase().slice(0, 10);
-      const senha = document.getElementById('usu-senha').value.replace(/\D/g, '').slice(0, 6);
+      const emailBruto = document.getElementById('usu-email').value.trim() || normalizarIdentificadorAuth(nome);
+      const email = normalizarIdentificadorAuth(emailBruto);
       const nomeCompleto = document.getElementById('usu-nome-completo').value.trim();
       const cpf = document.getElementById('usu-cpf').value.replace(/\D/g, '').slice(0, 11);
       const telefone = document.getElementById('usu-telefone').value.replace(/\D/g, '').slice(0, 11);
@@ -3871,24 +3929,37 @@
       const comissaoPercentual = Number(document.getElementById('usu-comissao-perc').value || 0);
       const comissaoDataBase = document.getElementById('usu-comissao-data-base').value || new Date().toISOString().split('T')[0];
       const isAdmin = document.getElementById('usu-admin').checked;
-      if (!nome || !senha) { showToast("Informe um nome curto e uma senha numérica.", 'warning'); return; }
+
+      if (!nome || !email || !email.includes('@')) {
+        showToast("Informe o nome curto e um e-mail válido vinculado ao Firebase Auth.", 'warning');
+        return;
+      }
       if (comissaoAtiva && (comissaoPercentual <= 0 || !comissaoDataBase)) {
         showToast("Informe o percentual maior que zero e a data base para o comissionamento.", 'warning');
         return;
       }
-      const duplicado = state.usuarios.find(u => u.senha === senha && u.id !== id);
-      if (duplicado) { showToast(`A senha "${senha}" já está em uso pelo usuário ${duplicado.nome}.`, 'error'); return; }
+
+      const duplicadoEmail = state.usuarios.find(u => normalizarIdentificadorAuth(u.email || u.authEmail) === email && u.id !== id);
+      if (duplicadoEmail) {
+        showToast(`O e-mail "${email}" já está vinculado ao usuário ${duplicadoEmail.nome}.`, 'error');
+        return;
+      }
+
       const antigo = state.usuarios.find(x => x.id === id);
       try {
         await salvarDocumento('usuarios', id, {
-          nome, senha, nomeCompleto, cpf, telefone, cep, endereco, contatoEmergencia, telefoneEmergencia,
+          nome,
+          email,
+          authEmail: email,
+          authUid: antigo?.authUid || '',
+          nomeCompleto, cpf, telefone, cep, endereco, contatoEmergencia, telefoneEmergencia,
           comissaoAtiva, comissaoArea, comissaoPercentual, comissaoDataBase,
           isAdmin, ativo: antigo ? (antigo.ativo !== false) : true,
           atualizadoPor: state.usuarioAtual?.nome || '',
           atualizadoEm: new Date().toISOString()
         });
         fecharModal('modal-usuario');
-        showToast('Usuário salvo com sucesso!', 'success');
+        showToast(`Usuário ${nome} vinculado a ${email}!`, 'success');
       } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar usuário.', 'error'); }
     };
 
@@ -3914,6 +3985,7 @@
       document.getElementById('lista-usuarios').innerHTML = state.usuarios.map(u => {
         const ativo = u.ativo !== false;
         const souEu = state.usuarioAtual && state.usuarioAtual.id === u.id;
+        const emailVinculado = u.email || u.authEmail || normalizarIdentificadorAuth(u.nome || '');
         return `
         <div class="bg-white p-4 rounded-xl shadow-sm border ${ativo ? 'border-slate-200' : 'border-red-300 bg-red-50/30'} flex flex-col justify-between gap-3">
           <div class="space-y-1">
@@ -3922,7 +3994,7 @@
               <span class="text-xs px-2 py-0.5 rounded-full font-semibold ${u.isAdmin ? 'bg-conecta-dark text-conecta-lime border border-conecta-green/40' : 'bg-slate-100 text-slate-700'}">${u.isAdmin ? 'ADMIN' : 'TÉCNICO'}</span>
             </div>
             ${u.nomeCompleto ? `<p class="text-xs font-semibold text-slate-700">${u.nomeCompleto}</p>` : ''}
-            <p class="text-xs text-slate-500">Senha: <strong class="tracking-widest text-slate-800">${u.senha}</strong></p>
+            <p class="text-xs text-slate-500">Auth E-mail: <strong class="text-conecta-emerald">${emailVinculado}</strong></p>
             ${u.cpf ? `<p class="text-xs text-slate-500">CPF: ${formatarCPF(u.cpf)}</p>` : ''}
             ${u.telefone ? `<p class="text-xs text-slate-500">Tel: ${formatarTelefone(u.telefone)}</p>` : ''}
             ${u.endereco ? `<p class="text-xs text-slate-500">${u.endereco}</p>` : ''}
