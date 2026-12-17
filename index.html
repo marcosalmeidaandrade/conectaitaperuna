@@ -1200,6 +1200,8 @@
       }
     }
 
+
+.fin-grid-info{padding:12px 16px;font-size:12px;font-weight:700;border-bottom:1px solid #94a3b855}.fin-grid-scroll{overflow:auto;max-height:65vh}.fin-grid{width:100%;border-collapse:separate;border-spacing:0;font-size:12px}.fin-grid th{position:sticky;top:0;z-index:2;background:#e2f4e9;text-align:left;white-space:nowrap;color:#14532d}.fin-grid th button{padding:12px 9px;width:100%;text-align:left;font-weight:700}.fin-grid th[aria-sort]{background:#bbf7d0}.fin-grid td{padding:10px 9px;border-bottom:1px solid #94a3b833;vertical-align:middle;min-width:95px}.fin-grid td:first-child{min-width:210px}.fin-grid td:last-child{min-width:220px}.fin-grid td:nth-child(10){text-align:right;white-space:nowrap}.fin-grid td small{display:block;font-size:10px;color:#b45309}.fin-grid tbody tr:hover{background:#94a3b818}body:not(.theme-light) .fin-grid th{background:#263b27;color:#e6f0e6}body:not(.theme-light) .fin-grid th[aria-sort]{background:#365237}body:not(.theme-light) .fin-grid td small{color:#fbbf24}
 </style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
@@ -1816,7 +1818,7 @@
           C
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.1.0 RC2 · PRODUÇÃO</span></h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.2.0 RC · PRODUÇÃO</span></h1>
           <p id="header-subtitle" class="text-[11px] sm:text-xs text-sky-800 font-semibold tracking-wider uppercase leading-tight">Segurança e Climatização</p>
         </div>
       </div>
@@ -9077,6 +9079,11 @@ function ehSmartphoneOuTablet() {
       renderFinanceiro();
     };
 
+    const finOrdem = { campo: 'vencimento', direcao: 1 };
+    const finColunas = [['descricao','Descrição'],['origem','Origem'],['pessoa','Fornecedor / comissão'],['conta','Plano de contas'],['tipo','Tipo'],['vencimento','Vencimento'],['prevista','Prev. pagamento'],['pagamento','Baixa em'],['status','Situação'],['valor','Valor'],['responsavel','Responsável']];
+    function finValores(f) { return { descricao:f.descricao || '', origem:classificarOrigemFinanceiro(f).rotulo, pessoa:f.fornecedorNome || f.comissionadoNome || '', conta:obterNomeContaPlano(f.planoContaId,f.tipo), tipo:f.tipo === 'receita' ? 'Receita' : f.tipo === 'despesa' ? 'Despesa' : '', vencimento:f.vencimento || '', prevista:f.dataPrevistaPagamento || '', pagamento:f.dataPagamento || '', status:f.status === 'pago' ? 'Baixado' : 'Pendente', valor:Number(f.valor || 0), responsavel:f.baixadoPor || f.criadoPor || '' }; }
+    function finComparar(a,b) { const x=finValores(a)[finOrdem.campo], y=finValores(b)[finOrdem.campo]; if(x==='' || x==null) return y==='' || y==null ? String(a.id).localeCompare(String(b.id)) : 1; if(y==='' || y==null) return -1; const c=typeof x==='number' ? x-y : String(x).localeCompare(String(y),'pt-BR',{numeric:true,sensitivity:'base'}); return c*finOrdem.direcao || String(a.id).localeCompare(String(b.id)); }
+    window.ordenarFinanceiro = (campo) => { if(!finColunas.some(c=>c[0]===campo)) return; finOrdem.direcao=finOrdem.campo===campo ? -finOrdem.direcao : 1; finOrdem.campo=campo; renderFinanceiro(); document.querySelector('[data-fin-sort="'+campo+'"]')?.focus({preventScroll:true}); };
     window.renderFinanceiro = () => {
       const fArea = document.getElementById('filtro-fin-area')?.value || 'todos';
       const fPeriodo = document.getElementById('filtro-fin-periodo').value;
@@ -9248,42 +9255,18 @@ function ehSmartphoneOuTablet() {
           }
           return true;
         })
-        .sort((a, b) => (a.vencimento || '').localeCompare(b.vencimento || ''));
-
-      document.getElementById('lista-financeiro').innerHTML = lista.length
-        ? lista.map(f => {
-            const descEsc = (f.descricao || '').replace(/'/g, "\'");
-            const ehPago = f.status === 'pago';
-            const dataPrevTexto = (!ehPago && f.dataPrevistaPagamento) ? ` • Prev. Pagto: <strong>${formatarDataBR(f.dataPrevistaPagamento)}</strong>` : '';
-            const justTexto = (!ehPago && f.justificativaExclusaoBaixa) ? `<p class="text-[11px] text-amber-500 mt-0.5">Última remoção de baixa (${f.baixaRemovidaPor || 'Admin'}): "${f.justificativaExclusaoBaixa}"</p>` : '';
-            return `
-            <div class="flex flex-wrap justify-between items-center gap-2 px-4 py-3.5 border-b text-sm hover:bg-slate-50/70 transition">
-              <div>
-                <span class="font-semibold text-slate-800">${f.descricao}</span>
-                <span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full font-bold ${classificarOrigemFinanceiro(f).classe}">${classificarOrigemFinanceiro(f).rotulo}</span>
-                ${f.baixaParcial ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-blue-500/15 text-blue-500 font-bold">Parcial (de ${formatBRL(f.valorOriginalLote || f.valor)})</span>` : ''}
-                ${f.parcialDeId ? `<span class="ml-1.5 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500 font-bold">Saldo Restante</span>` : ''}
-                ${f.fornecedorNome ? `<span class="ml-2 text-xs px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-medium">${f.fornecedorNome}</span>` : ''}
-                <p class="text-xs text-slate-400 mt-0.5">
-                  Conta: <strong class="text-slate-600">${obterNomeContaPlano(f.planoContaId, f.tipo)}</strong> • Vencimento: <strong>${formatarDataBR(f.vencimento)}</strong>${dataPrevTexto} • Status: <strong class="${ehPago ? 'text-conecta-green' : 'text-amber-500'}">${(f.status || 'pendente').toUpperCase()}</strong>
-                  ${ehPago && f.dataPagamento ? ` • Pago em: <strong class="text-slate-600">${formatarDataBR(f.dataPagamento)}</strong>` : ''}
-                  ${f.baixadoPor ? ` (${f.baixadoPor})` : (f.criadoPor ? ` • Lançado por: ${f.criadoPor}` : '')}
-                </p>
-                ${justTexto}
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                ${(!f.planoContaId || !f.tipo) ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 font-bold">⚠ Informar Conta</span>` : ''}
-                <span class="font-bold mr-1 ${f.tipo === 'receita' ? 'text-conecta-green' : 'text-red-500'}">${f.tipo === 'receita' ? '+' : '-'} ${formatBRL(f.valor)}</span>
-                ${!ehPago && f.tipo === 'receita' ? `<button onclick="cobrarFinanceiroWhatsApp('${f.id}')" class="text-xs bg-emerald-50 text-conecta-emerald px-2.5 py-1.5 rounded-xl font-semibold">WhatsApp</button>` : ''}
-                <button onclick="editarFinanceiro('${f.id}')" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl font-semibold">Editar</button>
+        .sort(finComparar);
+      const cab = finColunas.map(([campo,label]) => `<th scope="col" ${finOrdem.campo===campo ? `aria-sort="${finOrdem.direcao===1?'ascending':'descending'}"` : ''}><button type="button" data-fin-sort="${campo}" onclick="ordenarFinanceiro('${campo}')">${label} <span aria-hidden="true">${finOrdem.campo===campo ? (finOrdem.direcao===1?'▲':'▼'):'↕'}</span></button></th>`).join('');
+      const linhas = lista.map(f => { const v=finValores(f), ehPago=f.status==='pago'; return `<tr>${finColunas.map(([campo])=> { let val=escapeHtml(v[campo] || '—'); if(['vencimento','prevista','pagamento'].includes(campo)) val=v[campo]?escapeHtml(formatarDataBR(v[campo])):'—'; if(campo==='valor') val=`<strong class="${f.tipo==='receita'?'text-conecta-green':'text-red-500'}">${f.tipo==='receita'?'+':'-'} ${formatBRL(f.valor)}</strong>`; if(campo==='status') val=`<strong class="${ehPago?'text-conecta-green':'text-amber-500'}">${val}</strong>`; if(campo==='descricao') val+=`${f.baixaParcial?'<small>Baixa parcial</small>':''}${f.parcialDeId?'<small>Saldo restante</small>':''}${f.justificativaExclusaoBaixa?`<small>Último estorno: ${escapeHtml(f.justificativaExclusaoBaixa)}</small>`:''}`; return `<td>${val}</td>`; }).join('')}<td><div class="flex flex-wrap gap-1">${(!f.planoContaId || !f.tipo) ? `<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-500 font-bold">⚠ Informar Conta</span>` : ''}
+                
+                ${!ehPago && f.tipo === 'receita' ? `<button onclick="cobrarFinanceiroWhatsApp(${escapeAttr(JSON.stringify(String(f.id)))})" class="text-xs bg-emerald-50 text-conecta-emerald px-2.5 py-1.5 rounded-xl font-semibold">WhatsApp</button>` : ''}
+                <button onclick="editarFinanceiro(${escapeAttr(JSON.stringify(String(f.id)))})" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-2.5 py-1.5 rounded-xl font-semibold">Editar</button>
                 ${!ehPago
-                  ? `<button onclick="darBaixaFinanceiro('${f.id}')" class="text-xs bg-conecta-green hover:bg-conecta-emerald text-white px-3 py-1.5 rounded-xl font-semibold shadow-sm">Baixar</button>`
-                  : `<button onclick="abrirExcluirBaixaFinanceiro('${f.id}')" class="text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 px-2.5 py-1.5 rounded-xl font-semibold">Excluir Baixa</button><button onclick="gerarReciboPDF('${f.id}')" class="text-xs bg-slate-100 font-semibold px-2.5 py-1.5 rounded-xl">Recibo PDF</button>`}
-                <button onclick="excluirRegistro('financeiro', '${f.id}', '${descEsc}')" class="text-xs bg-red-500/15 text-red-500 px-2 py-1.5 rounded-xl font-semibold" title="Excluir lançamento">🗑</button>
-              </div>
-            </div>`;
-          }).join('')
-        : '<p class="p-4 text-sm text-slate-500">Nenhum lançamento encontrado para o filtro selecionado.</p>';
+                  ? `<button onclick="darBaixaFinanceiro(${escapeAttr(JSON.stringify(String(f.id)))})" class="text-xs bg-conecta-green hover:bg-conecta-emerald text-white px-3 py-1.5 rounded-xl font-semibold shadow-sm">Baixar</button>`
+                  : `<button onclick="abrirExcluirBaixaFinanceiro(${escapeAttr(JSON.stringify(String(f.id)))})" class="text-xs bg-amber-500/15 hover:bg-amber-500/25 text-amber-500 px-2.5 py-1.5 rounded-xl font-semibold">Excluir Baixa</button><button onclick="gerarReciboPDF(${escapeAttr(JSON.stringify(String(f.id)))})" class="text-xs bg-slate-100 font-semibold px-2.5 py-1.5 rounded-xl">Recibo PDF</button>`}
+                <button onclick="excluirRegistro('financeiro', ${escapeAttr(JSON.stringify(String(f.id)))}, ${escapeAttr(JSON.stringify(String(f.descricao || "")))})" class="text-xs bg-red-500/15 text-red-500 px-2 py-1.5 rounded-xl font-semibold" title="Excluir lançamento">🗑</button>
+</div></td></tr>`; }).join('');
+      document.getElementById('lista-financeiro').innerHTML = `<div class="fin-grid-info">${lista.length} lançamento(s) • Ordenado por ${finColunas.find(c=>c[0]===finOrdem.campo)[1]} ${finOrdem.direcao===1?'↑':'↓'}</div><div class="fin-grid-scroll" tabindex="0" aria-label="Tabela de lançamentos financeiros"><table class="fin-grid"><thead><tr>${cab}<th scope="col">Ações</th></tr></thead><tbody>${linhas || '<tr><td colspan="12">Nenhum lançamento encontrado.</td></tr>'}</tbody></table></div>`;
       renderRelatorioPlanoContas(porData);
     };
 
