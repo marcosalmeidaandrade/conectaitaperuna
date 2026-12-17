@@ -1230,7 +1230,8 @@
 #lista-financeiro .fin-grid tbody tr:hover{background:#94a3b82a}
 .fin-sheet-hint{display:none;padding:6px 12px;font-size:11px;opacity:.8}
 @media(max-width:1100px){.fin-sheet-hint{display:block}#lista-financeiro .fin-grid-scroll{max-height:65vh}#lista-financeiro .fin-grid th button{min-height:44px}#lista-financeiro .fin-grid td{padding:9px 6px}}
-</style><style>#lista-financeiro{min-width:0;max-width:100%}#lista-financeiro .fin-grid th.fin-check,#lista-financeiro .fin-grid td.fin-check{width:38px;position:sticky;left:0;z-index:4;background:#e2f4e9;text-align:center}#lista-financeiro .fin-grid th.fin-check{z-index:6}#lista-financeiro .fin-grid th.fin-actions,#lista-financeiro .fin-grid td[data-label="Ações"]{width:102px;position:sticky;right:0;background:#e2f4e9;z-index:4}#lista-financeiro .fin-grid th.fin-actions{z-index:6}body:not(.theme-light) #lista-financeiro .fin-grid :is(.fin-check,.fin-actions,td[data-label="Ações"]){background:#263b27}#lista-financeiro .fin-grid.fin-density-compact td{padding:4px}#lista-financeiro .fin-grid.fin-density-comfortable td{padding:14px 7px}.fin-pro-footer{position:sticky;bottom:0;z-index:7;background:#e2f4e9;color:#14532d;padding:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700}.fin-pro-footer button{border:1px solid currentColor;border-radius:5px;padding:4px}body:not(.theme-light) .fin-pro-footer{background:#263b27;color:#e6f0e6}#lista-financeiro:fullscreen,#lista-financeiro.fin-expanded{background:#fff;color:#14532d;overflow:auto;padding:12px}#lista-financeiro.fin-expanded{position:fixed;inset:0;z-index:9999}body:not(.theme-light) #lista-financeiro:is(:fullscreen,.fin-expanded){background:#18291c;color:#e6f0e6}#fin-column-options input[type=number]{width:75px}@media(max-width:600px){#lista-financeiro .fin-grid td[data-label="Ações"],#lista-financeiro .fin-grid th.fin-actions{position:static}.fin-pro-footer{position:static}}</style><script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
+</style><style>#lista-financeiro{min-width:0;max-width:100%}#lista-financeiro .fin-grid th.fin-check,#lista-financeiro .fin-grid td.fin-check{width:38px;position:sticky;left:0;z-index:4;background:#e2f4e9;text-align:center}#lista-financeiro .fin-grid th.fin-check{z-index:6}#lista-financeiro .fin-grid th.fin-actions,#lista-financeiro .fin-grid td[data-label="Ações"]{width:102px;position:sticky;right:0;background:#e2f4e9;z-index:4}#lista-financeiro .fin-grid th.fin-actions{z-index:6}body:not(.theme-light) #lista-financeiro .fin-grid :is(.fin-check,.fin-actions,td[data-label="Ações"]){background:#263b27}#lista-financeiro .fin-grid.fin-density-compact td{padding:4px}#lista-financeiro .fin-grid.fin-density-comfortable td{padding:14px 7px}.fin-pro-footer{position:sticky;bottom:0;z-index:7;background:#e2f4e9;color:#14532d;padding:10px;display:flex;gap:10px;flex-wrap:wrap;font-size:12px;font-weight:700}.fin-pro-footer button{border:1px solid currentColor;border-radius:5px;padding:4px}body:not(.theme-light) .fin-pro-footer{background:#263b27;color:#e6f0e6}#lista-financeiro:fullscreen,#lista-financeiro.fin-expanded{background:#fff;color:#14532d;overflow:auto;padding:12px}#lista-financeiro.fin-expanded{position:fixed;inset:0;z-index:9999}body:not(.theme-light) #lista-financeiro:is(:fullscreen,.fin-expanded){background:#18291c;color:#e6f0e6}#fin-column-options input[type=number]{width:75px}@media(max-width:600px){#lista-financeiro .fin-grid td[data-label="Ações"],#lista-financeiro .fin-grid th.fin-actions{position:static}.fin-pro-footer{position:static}}</style><script defer src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script><style>.analytics-panel{border:1px solid #64748b55;border-radius:16px;padding:14px;color:inherit;background:rgba(100,116,139,.06);min-width:0}.analytics-panel[hidden]{display:none!important}.analytics-panel summary{cursor:pointer;font-weight:800;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}.analytics-panel summary span,.analytics-note{font-size:11px;font-weight:500;opacity:.8}.analytics-note{margin:8px 0}.analytics-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.analytics-card{border:1px solid #64748b44;border-radius:12px;padding:12px;min-width:0}.analytics-card h3{font-size:13px;font-weight:800;margin-bottom:8px}.analytics-canvas{height:220px;position:relative}.analytics-values{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.analytics-values span{font-size:11px;border:1px solid #64748b44;border-radius:6px;padding:3px 6px;overflow-wrap:anywhere}@media(max-width:700px){.analytics-grid{grid-template-columns:minmax(0,1fr)}.analytics-canvas{height:200px}}</style>
+</head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- TOASTS DE NOTIFICAÇÃO -->
@@ -1845,7 +1846,7 @@
           C
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.2.4 RC · PRODUÇÃO</span></h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.2.5 RC · PRODUÇÃO</span></h1>
           <p id="header-subtitle" class="text-[11px] sm:text-xs text-sky-800 font-semibold tracking-wider uppercase leading-tight">Segurança e Climatização</p>
         </div>
       </div>
@@ -3570,6 +3571,51 @@
     };
 
     window.state = state; // referência única para integrações legadas
+
+    // Analytics: read-only, using the same records as each existing view.
+    const analyticsInstances = new Map();
+    const analyticsPalette = ['#059669','#2563eb','#f59e0b','#e11d48','#0891b2','#7c3aed','#64748b','#84cc16','#ea580c'];
+    const analyticsLabels = {agendada:'Agendada',em_andamento:'Em andamento',concluida:'Concluída',rascunho:'Rascunho',enviado:'Enviado',aprovado:'Aprovado',recusado:'Recusado',seguranca:'Segurança / CFTV',climatizacao:'Climatização',produto:'Produto',servico:'Serviço',kit:'Kit',receita:'Receitas',despesa:'Despesas',PF:'Pessoa física',PJ:'Pessoa jurídica'};
+    function analyticsGroup(rows,key,weight=()=>1){
+      const m=new Map(); for(const r of rows){const raw=String(key(r)||'Não informado');const k=analyticsLabels[raw]||raw;const n=Number(weight(r));if(Number.isFinite(n))m.set(k,(m.get(k)||0)+n);}
+      const a=[...m].sort((x,y)=>y[1]-x[1]);return a.length>8?[...a.slice(0,8),['Demais categorias',a.slice(8).reduce((s,x)=>s+x[1],0)]]:a;
+    }
+    function analyticsRender(tab,rows){
+      try {
+      const section=document.getElementById('tab-'+tab); if(!section)return;
+      let panel=section.querySelector('.analytics-panel');
+      if(!state.usuarioAtual || (['financeiro','comissao','usuarios','config','painel'].includes(tab)&&state.perfil!=='admin')){if(panel)panel.hidden=true;return;}
+      if(!panel){panel=document.createElement('details');panel.className='analytics-panel';panel.open=true;panel.innerHTML='<summary>Indicadores visuais <span>Recolher / expandir</span></summary><p class="analytics-note"></p><div class="analytics-grid"></div>';section.insertBefore(panel,section.children[1]||null);panel.addEventListener('toggle',()=>{if(panel.open)requestAnimationFrame(()=>analyticsInstances.get(tab)?.forEach(c=>c.resize()));});}
+      panel.hidden=false;
+      const g=(key,w)=>analyticsGroup(rows,key,w), money=r=>Number(r.valor||0), paid=r=>r.status==='pago'?'Baixado':'Pendente';
+      let specs=[];
+      switch(tab){
+      case 'painel': specs=[['Carteira de clientes','doughnut',g(r=>r.inativo?'Inativo':'Ativo')],['Ordens de serviço por situação','bar',analyticsGroup(state.os,r=>r.status)]];break;
+      case 'os':specs=[['Ordens por situação','doughnut',g(r=>r.status)],['Atendimentos por área','bar',g(r=>r.categoria)]];break;
+      case 'orcamentos':specs=[['Orçamentos por situação','doughnut',g(r=>r.status||'rascunho')],['Orçamentos por área','bar',g(r=>r.categoria)]];break;
+      case 'clientes':specs=[['Situação cadastral','doughnut',g(r=>r.inativo?'Inativo':'Ativo')],['Clientes por tipo','bar',g(r=>r.tipo)]];break;
+      case 'fornecedores':specs=[['Fornecedores por categoria','bar',g(r=>r.categoria)],['Tipo de fornecedor','doughnut',g(r=>r.tipo)]];break;
+      case 'produtos':specs=[['Composição do catálogo','doughnut',g(r=>r.tipo)],['Produtos e estoque mínimo','bar',analyticsGroup(rows.filter(r=>r.tipo==='produto'),r=>Number(r.estoqueAtual)<=Number(r.estoqueMinimo)?'No mínimo ou abaixo':'Acima do mínimo')]];break;
+      case 'financeiro':specs=[['Receitas e despesas da seleção','bar',g(r=>r.tipo,money),true],['Valores por situação e tipo','bar',g(r=>(analyticsLabels[r.tipo]||'Sem tipo')+' · '+paid(r),money),true]];break;
+      case 'comissao':specs=[['Comissões por situação','doughnut',g(paid,money),true],['Comissões por área','bar',g(r=>r.comissaoArea||state.os.find(o=>o.id===r.origemId)?.categoria,money),true]];break;
+      case 'usuarios':specs=[['Usuários por situação','doughnut',g(r=>r.ativo===false?'Desativado':'Ativo')],['Perfis de acesso','bar',g(r=>r.isAdmin?'Administrador':'Técnico')]];break;
+      case 'config':specs=[['Plano de contas por grupo','doughnut',g(r=>r.grupo)],['Situação das contas','bar',g(r=>r.ativo===false?'Inativa':'Ativa')]];break;
+      }
+      const note=panel.querySelector('.analytics-note');note.textContent=['painel','usuarios','config'].includes(tab)?'Base: registros carregados nesta sessão.':'Base: registros da seleção atual, antes da paginação.';
+      analyticsInstances.get(tab)?.forEach(c=>c.destroy());analyticsInstances.set(tab,[]);
+      const grid=panel.querySelector('.analytics-grid');grid.replaceChildren();
+      const fmt=(n,currency)=>currency?formatBRL(n):new Intl.NumberFormat('pt-BR').format(n);
+      for(const [title,type,data,currency] of specs){const card=document.createElement('article');card.className='analytics-card';const h=document.createElement('h3');h.textContent=title;card.append(h);grid.append(card);
+      if(!data.length||!data.some(x=>x[1]!==0)){const p=document.createElement('p');p.textContent='Sem dados para representar.';card.append(p);continue;}
+      const wrap=document.createElement('div');wrap.className='analytics-canvas';const canvas=document.createElement('canvas');canvas.setAttribute('role','img');canvas.setAttribute('aria-label',title);wrap.append(canvas);card.append(wrap);
+      const legend=document.createElement('div');legend.className='analytics-values';data.forEach(([label,value],i)=>{const item=document.createElement('span');item.textContent=label+' · '+fmt(value,currency);legend.append(item);});card.append(legend);
+      if(typeof Chart==='undefined'){wrap.hidden=true;continue;}
+      const color=getComputedStyle(panel).color;const actualType=type==='doughnut'&&data.some(x=>x[1]<0)?'bar':type;
+      const chart=new Chart(canvas,{type:actualType,data:{labels:data.map(x=>x[0]),datasets:[{data:data.map(x=>x[1]),backgroundColor:data.map((_,i)=>analyticsPalette[i%analyticsPalette.length]),borderWidth:0,borderRadius:actualType==='bar'?5:0}]},options:{responsive:true,maintainAspectRatio:false,animation:false,indexAxis:actualType==='bar'?'y':'x',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>fmt(Number(c.raw),currency)}}},scales:actualType==='bar'?{x:{beginAtZero:true,ticks:{color,callback:v=>fmt(v,currency)},grid:{color:'rgba(128,128,128,.15)'}},y:{ticks:{color},grid:{display:false}}}:undefined}});analyticsInstances.get(tab).push(chart);
+      }
+      }catch(e){console.warn('Indicadores visuais:',e);}
+    }
+
     function dividirEmCentavos(valorTotal, qtdParcelas) {
       const n = Math.max(1, parseInt(qtdParcelas || 1, 10));
       const totalCentavos = Math.round(Number(valorTotal || 0) * 100);
@@ -4759,6 +4805,7 @@
     };
 
     function renderUsuarios() {
+      analyticsRender('usuarios',state.usuarios);
       document.getElementById('lista-usuarios').innerHTML = state.usuarios.map(u => {
         const ativo = u.ativo !== false;
         const souEu = state.usuarioAtual && state.usuarioAtual.id === u.id;
@@ -4827,6 +4874,8 @@
       if (dock) dock.classList.remove('dock-hidden');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       ativarSincronizacaoAba(tabName);
+      if(tabName==='config') analyticsRender('config',state.planoContas);
+      requestAnimationFrame(()=>analyticsInstances.get(tabName)?.forEach(c=>c.resize()));
     };
 
     window.fecharModal = (id) => { document.getElementById(id).classList.add('hidden'); document.getElementById(id).classList.remove('flex'); };
@@ -4930,6 +4979,7 @@
     }
 
     function atualizarPainel() {
+      analyticsRender('painel',state.clientes);
       document.getElementById('kpi-clientes').textContent = state.clientes.length;
       document.getElementById('kpi-os-abertas').textContent = state.os.filter(o => o.status !== 'concluida').length;
       document.getElementById('kpi-orcamentos').textContent = state.orcamentos.filter(o => o.status === 'enviado' || o.status === 'rascunho').length;
@@ -6568,6 +6618,7 @@ function ehSmartphoneOuTablet() {
         return bateCodigo || (c.nome || '').toLowerCase().includes(q) || (c.documento || '').includes(q) || (c.equipamentos || '').toLowerCase().includes(q) || (c.motivoInativacao || '').toLowerCase().includes(q);
       });
 
+      analyticsRender('clientes',filtrados);
       document.getElementById('lista-clientes').innerHTML = filtrados.map(c => {
         const safeId = escapeAttr(c.id);
         const safeNomeAttr = escapeAttr(c.nome || 'Cliente');
@@ -6665,6 +6716,7 @@ function ehSmartphoneOuTablet() {
         (f.nome || '').toLowerCase().includes(q) || (f.documento || '').includes(q) ||
         (f.categoria || '').toLowerCase().includes(q) || (f.telefone || '').includes(q)
       );
+      analyticsRender('fornecedores',filtrados);
       document.getElementById('lista-fornecedores').innerHTML = filtrados.map(f => {
         const nomeEsc = (f.nome || '').replace(/'/g, "\\'");
         return `
@@ -6892,6 +6944,7 @@ function ehSmartphoneOuTablet() {
         return bateCodigo || alvo.includes(q);
       });
 
+      analyticsRender('produtos',filtrados);
       document.getElementById('lista-produtos').innerHTML = filtrados.map(p => {
         const margem = Number(p.precoVenda || 0) - Number(p.precoCusto || 0);
         const codExibicao = p.codigoInterno || p.codigo || '';
@@ -7489,6 +7542,7 @@ function ehSmartphoneOuTablet() {
         }
         return true;
       });
+      analyticsRender('orcamentos',lista);
       document.getElementById('lista-orcamentos').innerHTML = lista.map(o => {
         const hist = o.historicoStatus || {};
         const linhasHistorico = STATUS_ORDEM.filter(s => hist[s.chave]).map(s => `<div class="text-[11px] text-slate-600"><strong>${s.label}</strong> – ${hist[s.chave]}</div>`).join('');
@@ -8017,6 +8071,7 @@ function ehSmartphoneOuTablet() {
         return true;
       }).sort((a, b) => (b.vencimento || '').localeCompare(a.vencimento || ''));
 
+      analyticsRender('comissao',filtradas);
       const totalPrevista = filtradas.filter(c => c.status !== 'pago').reduce((acc, c) => acc + Number(c.valor || 0), 0);
       const totalPaga = filtradas.filter(c => c.status === 'pago').reduce((acc, c) => acc + Number(c.valor || 0), 0);
       const totalGeral = totalPrevista + totalPaga;
@@ -8469,6 +8524,7 @@ function ehSmartphoneOuTablet() {
         ? filtradasBase.filter(o => o.dataAgendamento === state.calDiaSelecionado)
         : filtradasBase;
 
+      analyticsRender('os',lista);
       document.getElementById('lista-os').innerHTML = lista.map(o => {
         const tempoCampo = (o.iniciadaEm && o.concluidaEm) ? formatarDuracaoMs(new Date(o.concluidaEm) - new Date(o.iniciadaEm)) : null;
         const end = o.clienteEndereco || state.clientes.find(c => c.id === o.clienteId)?.endereco || '';
@@ -9312,6 +9368,7 @@ function ehSmartphoneOuTablet() {
         })
         .filter(f=>{const v=finValores(f);return (finDue==='todos'||finPrazo(f)===finDue)&&Object.entries(finFilters).every(([k,q])=>!q||finNorm(['vencimento','prevista','pagamento'].includes(k)&&v[k]?formatarDataBR(v[k]):k==='valor'?formatBRL(v[k]):v[k]).includes(finNorm(q)));})
         .sort(finComparar);
+      analyticsRender('financeiro',lista);
       finExportRows=lista;
       const visible=finPro.order.map(k=>finColunas.find(c=>c[0]===k)).filter(c=>!finPref.hidden.includes(c[0])); finSelected=new Set([...finSelected].filter(id=>lista.some(f=>String(f.id)===id)));
       const pages=Math.max(1,finPref.size?Math.ceil(lista.length/finPref.size):1);finPage=Math.min(pages,Math.max(1,finPage));
@@ -9435,6 +9492,7 @@ function ehSmartphoneOuTablet() {
     };
 
     function renderPlanoContasConfig() {
+      analyticsRender('config',state.planoContas);
       const listaRec = document.getElementById('pc-lista-receitas');
       const listaDesp = document.getElementById('pc-lista-despesas');
       const qtdRec = document.getElementById('pc-qtd-receitas');
