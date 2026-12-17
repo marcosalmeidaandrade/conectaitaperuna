@@ -1261,7 +1261,9 @@ body #app-main .shadow-sm{box-shadow:0 2px 8px #00000008!important}
 @media(max-width:767px){#app-main .painel-kpi-card{padding:12px;min-height:80px}#app-main .analytics-panel{padding:12px}#app-main .analytics-canvas{height:190px}}
 @media(prefers-reduced-motion:reduce){#app-main *,#desktop-dock *{transition:none!important;animation:none!important}}
 </style>
-</head>
+<style>
+.compact-host{display:block!important;min-width:0}.compact-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:6px 0;font-size:12px}.compact-tools input{max-width:320px;padding:6px 10px;border:1px solid #94a3b8;border-radius:6px;background:transparent;color:inherit}.compact-scroll{overflow:auto;max-height:70vh;border:1px solid #94a3b855;border-radius:8px}.compact-table{width:100%;border-collapse:separate;border-spacing:0;font-size:12px;text-align:left}.compact-table th,.compact-table td{padding:6px 8px;border-bottom:1px solid #94a3b833;vertical-align:top}.compact-table th{position:sticky;top:0;z-index:2;background:#e8f1ed;color:#183c30;white-space:nowrap}.compact-table th button{font-weight:700;width:100%;text-align:left}.compact-table tbody tr:nth-child(even){background:#94a3b80c}.compact-table td{overflow-wrap:anywhere}.compact-actions{display:flex;gap:4px;flex-wrap:wrap;min-width:110px}.compact-actions button,.compact-actions a{font-size:11px!important;padding:3px 5px!important}.compact-table details{margin-top:3px}.compact-table details summary{cursor:pointer;font-size:11px;color:#059669}.compact-table details[open]{min-width:230px}.compact-table details .rounded-xl{padding:8px!important;box-shadow:none!important}.compact-table td:last-child{min-width:120px}.compact-table td:not(:last-child){max-width:260px}.kpi-filter-card{min-height:0!important;padding:6px 9px!important;display:flex!important;flex-direction:row!important;align-items:center!important;gap:5px!important;justify-content:center!important;flex-wrap:wrap}.kpi-filter-card .kpi-num,.kpi-filter-card .kpi-val{font-size:13px!important;line-height:1.2!important}.kpi-filter-card .kpi-lbl{font-size:11px!important;line-height:1.2!important}#os-cards-status,#os-cards-categoria,#orc-cards-status,#fin-cards-area,#fin-cards-realizado,#fin-cards-previsto,#fin-cards-atraso{display:flex!important;flex-wrap:wrap;gap:5px!important}.fin-totals{display:flex!important;flex-wrap:wrap;gap:6px!important}.fin-totals>div{padding:5px 8px!important;font-size:11px!important}.fin-totals strong{font-size:13px!important}.fin-tools{gap:5px!important}.fin-grid th,.fin-grid td{padding:5px 6px!important}.dark .compact-table th{background:#183c30;color:#e5f5ed}@media(max-width:700px){.compact-table{min-width:650px}.compact-tools input{font-size:16px;max-width:100%}.compact-scroll{max-height:65vh}}
+</style></head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
   <!-- TOASTS DE NOTIFICAÇÃO -->
@@ -1876,7 +1878,7 @@ body #app-main .shadow-sm{box-shadow:0 2px 8px #00000008!important}
           C
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.3.0 RC · PRODUÇÃO</span></h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.3.1 RC · PRODUÇÃO</span></h1>
           <p id="header-subtitle" class="text-[11px] sm:text-xs text-sky-800 font-semibold tracking-wider uppercase leading-tight">Segurança e Climatização</p>
         </div>
       </div>
@@ -4834,6 +4836,24 @@ body #app-main .shadow-sm{box-shadow:0 2px 8px #00000008!important}
       } catch (err) {}
     };
 
+
+    // Compact operational grid: preserve original actions and detailed record content.
+    const compactPrefs = {};
+    function compactGrid(id, records, columns) {
+      const host=document.getElementById(id); if(!host)return;
+      const cards=Array.from(host.children); if(!records.length || cards.length!==records.length)return;
+      const pref=compactPrefs[id] ||= {q:'',col:0,dir:1};
+      const rows=records.map((r,i)=>({r,card:cards[i],values:columns.map(c=>c[1](r))}));
+      const norm=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+      const el=(tag,txt)=>{const n=document.createElement(tag);if(txt!==undefined)n.textContent=txt;return n;};
+      const tools=el('div');tools.className='compact-tools';const input=el('input');input.type='search';input.placeholder='Filtrar registros…';input.setAttribute('aria-label','Filtrar registros da tabela');input.value=pref.q;const count=el('span');tools.append(input,count);
+      const wrap=el('div');wrap.className='compact-scroll';const table=el('table');table.className='compact-table';const head=table.createTHead().insertRow();const body=table.createTBody();
+      const buttons=columns.map(([label],i)=>{const th=el('th');th.scope='col';const b=el('button',label);b.type='button';b.onclick=()=>{pref.dir=pref.col===i?-pref.dir:1;pref.col=i;paint();};th.append(b);head.append(th);return b;});const actionHead=el('th','Ações');head.append(actionHead);
+      rows.forEach(row=>{const tr=el('tr');row.tr=tr;row.values.forEach(v=>{const td=tr.insertCell();td.textContent=v===null||v===undefined||v===''?'—':String(v);td.title=td.textContent;});const td=tr.insertCell();const actions=el('div');actions.className='compact-actions';const original=row.card.lastElementChild; if(original){for(const node of Array.from(original.querySelectorAll('button,a'))){actions.append(node);}}const details=el('details');const summary=el('summary','Detalhes');details.append(summary,row.card);td.append(actions,details);});
+      function paint(){const q=norm(pref.q);const filtered=rows.filter(row=>!q||norm(row.values.join(' ')+' '+row.card.textContent).includes(q));filtered.sort((a,b)=>{const x=a.values[pref.col],y=b.values[pref.col];return pref.dir*(typeof x==='number'&&typeof y==='number'?x-y:typeof x==='string'&&typeof y==='string'&&x.includes('R$')&&y.includes('R$')?Number(x.replace(/[^0-9,.-]/g,'').replace(/\./g,'').replace(',','.'))-Number(y.replace(/[^0-9,.-]/g,'').replace(/\./g,'').replace(',','.')):String(x??'').localeCompare(String(y??''),'pt-BR',{numeric:true,sensitivity:'base'}));});body.replaceChildren(...filtered.map(r=>r.tr));count.textContent=filtered.length+' / '+rows.length+' registros';buttons.forEach((b,i)=>{b.textContent=columns[i][0]+(pref.col===i?(pref.dir===1?' ↑':' ↓'):'');b.parentElement.setAttribute('aria-sort',pref.col===i?(pref.dir===1?'ascending':'descending'):'none');});}
+      input.addEventListener('input',()=>{pref.q=input.value;paint();});wrap.append(table);host.classList.add('compact-host');host.replaceChildren(tools,wrap);paint();
+    }
+
     function renderUsuarios() {
       analyticsRender('usuarios',state.usuarios);
       document.getElementById('lista-usuarios').innerHTML = state.usuarios.map(u => {
@@ -4863,6 +4883,7 @@ body #app-main .shadow-sm{box-shadow:0 2px 8px #00000008!important}
           </div>
         </div>`;
       }).join('');
+      compactGrid('lista-usuarios',state.usuarios,[['Usuário',u=>u.nome],['Nome',u=>u.nomeCompleto],['Perfil',u=>u.isAdmin?'Admin':'Técnico'],['E-mail',u=>u.email||u.authEmail],['Sit.',u=>u.ativo===false?'Inativo':'Ativo']]);
     }
 
     // =========================================================================
@@ -6687,6 +6708,7 @@ function ehSmartphoneOuTablet() {
           </div>
         </div>`;
       }).join('') || '<p class="text-sm text-slate-500">Nenhum cliente cadastrado.</p>';
+      compactGrid('lista-clientes',filtrados,[['Cód.',c=>c.codigoInterno||c.codigo],['Cliente',c=>c.nome],['Tipo',c=>c.tipo],['Doc.',c=>c.documento],['Tel.',c=>c.telefone],['Sit.',c=>c.inativo?'Inativo':'Ativo'],['Endereço',c=>c.endereco]]);
     };
 
     // =========================================================================
@@ -6769,6 +6791,7 @@ function ehSmartphoneOuTablet() {
           </div>
         </div>`;
       }).join('') || '<p class="text-sm text-slate-500">Nenhum fornecedor cadastrado.</p>';
+      compactGrid('lista-fornecedores',filtrados,[['Fornecedor',f=>f.nome],['Cat.',f=>f.categoria],['Tipo',f=>f.tipo],['Doc.',f=>f.documento],['Tel.',f=>f.telefone],['E-mail',f=>f.email]]);
     };
 
     // =========================================================================
@@ -6998,6 +7021,7 @@ function ehSmartphoneOuTablet() {
           </div>
         </div>`;
       }).join('') || '<p class="text-sm text-slate-500">Nenhum produto ou kit encontrado.</p>';
+      compactGrid('lista-produtos',filtrados,[['Cód.',p=>p.codigoInterno||p.codigo],['Item',p=>p.nome],['Tipo',p=>p.tipo],['Custo',p=>formatBRL(p.precoCusto)],['Venda',p=>formatBRL(p.precoVenda)],['Est.',p=>p.tipo==='produto'?Number(p.estoqueAtual||0):'—']]);
     }
 
     // =========================================================================
@@ -7602,6 +7626,7 @@ function ehSmartphoneOuTablet() {
           </div>
         </div>`;
       }).join('') || '<p class="text-sm text-slate-500">Nenhum orçamento encontrado.</p>';
+      compactGrid('lista-orcamentos',lista,[['Nº',o=>o.numero],['Cliente',o=>o.clienteNome],['Sit.',o=>o.status],['Área',o=>o.categoria],['Itens',o=>(o.itens||[]).length],['Valor',o=>formatBRL(o.valorTotal)]]);
     };
 
     window.duplicarOrcamento = async (id) => {
@@ -8586,6 +8611,7 @@ function ehSmartphoneOuTablet() {
           </div>
         </div>`;
       }).join('') || '<p class="text-sm text-slate-500">Nenhuma OS encontrada.</p>';
+      compactGrid('lista-os',lista,[['Nº',o=>o.numero],['Cliente',o=>o.clienteNome],['Sit.',o=>o.status],['Área',o=>o.categoria],['Data',o=>o.dataAgendamento],['Técnico',o=>o.tecnico],['Valor',o=>formatBRL(o.valorTotal)]]);
     };
 
     window.imprimirOS = async (id) => {
@@ -9193,7 +9219,7 @@ function ehSmartphoneOuTablet() {
     };
 
     const finOrdem = { campo: 'vencimento', direcao: 1 };
-    const finColunas = [['descricao','Descrição'],['origem','Origem'],['pessoa','Fornecedor / comissão'],['conta','Plano de contas'],['tipo','Tipo'],['vencimento','Vencimento'],['prevista','Prev. pagamento'],['pagamento','Baixa em'],['status','Situação'],['valor','Valor'],['responsavel','Responsável']];
+    const finColunas = [['descricao','Descrição'],['origem','Origem'],['pessoa','Fornecedor / com.'],['conta','Conta'],['tipo','Tipo'],['vencimento','Venc.'],['prevista','Prev. pgto.'],['pagamento','Baixa em'],['status','Situação'],['valor','Valor'],['responsavel','Resp.']];
     const finPrefKey='conecta.finance.view.v122';
     let finPref={hidden:[],size:25,view:'table'}, finPage=1, finFilters={}, finDue='todos', finExportRows=[];
     try { const p=JSON.parse(localStorage.getItem(finPrefKey)||'{}'); if(Array.isArray(p.hidden)) finPref.hidden=p.hidden.filter(k=>finColunas.some(c=>c[0]===k)&&k!=='descricao'); if([25,50,100,0].includes(p.size)) finPref.size=p.size;  if(finColunas.some(c=>c[0]===p.campo)) finOrdem.campo=p.campo; if([1,-1].includes(p.direcao)) finOrdem.direcao=p.direcao; } catch(e) {}
