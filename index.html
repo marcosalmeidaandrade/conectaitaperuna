@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes, viewport-fit=cover" />
   <title>CONECTA - Segurança e Climatização</title>
 
   <!-- Configurações de App para Smartphone (PWA - iOS e Android) -->
@@ -36,6 +36,7 @@
         }
       }
     }
+
   </script>
   <style>
     body {
@@ -887,7 +888,319 @@
       }
       .no-print { display: none !important; }
     }
-  </style>
+
+    /* ==================== BOTÕES BAIXAR E WHATSAPP NA ABA FINANCEIRO (CLARO E ESCURO) ==================== */
+    #lista-financeiro button[onclick*="abrirModalBaixaFinanceiro"],
+    #lista-financeiro button[onclick*="Baixa"] {
+      background: linear-gradient(135deg, #008a4b 0%, #006837 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #00522b !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 6px rgba(0, 104, 55, 0.18) !important;
+    }
+    body:not(.theme-light) #lista-financeiro button[onclick*="abrirModalBaixaFinanceiro"],
+    body:not(.theme-light) #lista-financeiro button[onclick*="Baixa"] {
+      background: linear-gradient(135deg, #00A859 0%, #007d42 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #4ade80 !important;
+      box-shadow: 0 3px 10px rgba(0, 168, 89, 0.25) !important;
+    }
+    #lista-financeiro button[onclick*="abrirModalBaixaFinanceiro"] svg,
+    #lista-financeiro button[onclick*="abrirModalBaixaFinanceiro"] span,
+    #lista-financeiro button[onclick*="Baixa"] svg,
+    #lista-financeiro button[onclick*="Baixa"] span {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
+    #lista-financeiro a[href*="wa.me"],
+    #lista-financeiro a[href*="whatsapp"],
+    #lista-financeiro button[onclick*="WhatsApp"],
+    #lista-financeiro button[onclick*="whatsapp"],
+    #lista-financeiro button[onclick*="Cobranca"] {
+      background: linear-gradient(135deg, #15803d 0%, #166534 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #14532d !important;
+      font-weight: 700 !important;
+      box-shadow: 0 2px 6px rgba(21, 128, 61, 0.18) !important;
+    }
+    body:not(.theme-light) #lista-financeiro a[href*="wa.me"],
+    body:not(.theme-light) #lista-financeiro a[href*="whatsapp"],
+    body:not(.theme-light) #lista-financeiro button[onclick*="WhatsApp"],
+    body:not(.theme-light) #lista-financeiro button[onclick*="whatsapp"],
+    body:not(.theme-light) #lista-financeiro button[onclick*="Cobranca"] {
+      background: linear-gradient(135deg, #16a34a 0%, #15803d 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #86efac !important;
+      box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25) !important;
+    }
+    #lista-financeiro a[href*="wa.me"] svg,
+    #lista-financeiro a[href*="wa.me"] span,
+    #lista-financeiro button[onclick*="WhatsApp"] svg,
+    #lista-financeiro button[onclick*="WhatsApp"] span,
+    #lista-financeiro button[onclick*="Cobranca"] svg,
+    #lista-financeiro button[onclick*="Cobranca"] span {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
+    /* ==================== VARREDURA COMPLETA DE CONTRASTE (TODOS OS BOTÕES — CLARO E ESCURO) ==================== */
+    /* 1. Botão COLABORADOR no portal público (Claro e Escuro) */
+    #public-portal header button[onclick*="abrirLoginColaborador"] {
+      background: linear-gradient(135deg, #007d42 0%, #006837 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #00522b !important;
+      box-shadow: 0 3px 10px rgba(0, 104, 55, 0.22) !important;
+    }
+    body:not(.theme-light) #public-portal header button[onclick*="abrirLoginColaborador"] {
+      background: linear-gradient(135deg, #00A859 0%, #007d42 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #4ade80 !important;
+      box-shadow: 0 4px 14px rgba(0, 168, 89, 0.35) !important;
+    }
+    #public-portal header button[onclick*="abrirLoginColaborador"] svg,
+    #public-portal header button[onclick*="abrirLoginColaborador"] span {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
+    /* 2. Botões primários verdes/esmeralda em todo o app (Claro e Escuro) */
+    main button.bg-conecta-green,
+    main button.bg-conecta-emerald,
+    main a.bg-conecta-green,
+    main a.bg-conecta-emerald,
+    [id^="modal-"] button.bg-conecta-green,
+    [id^="modal-"] button.bg-conecta-emerald,
+    #login-screen button.bg-conecta-green,
+    #login-screen button.bg-conecta-emerald {
+      background-color: #007d42 !important;
+      color: #ffffff !important;
+    }
+    main button.bg-conecta-green svg,
+    main button.bg-conecta-green span,
+    main button.bg-conecta-emerald svg,
+    main button.bg-conecta-emerald span,
+    [id^="modal-"] button.bg-conecta-green svg,
+    [id^="modal-"] button.bg-conecta-green span,
+    [id^="modal-"] button.bg-conecta-emerald svg,
+    [id^="modal-"] button.bg-conecta-emerald span {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
+    /* 3. Botões escuros (bg-conecta-dark) em todo o app (Claro e Escuro) */
+    main button.bg-conecta-dark,
+    [id^="modal-"] button.bg-conecta-dark {
+      background-color: #0f291e !important;
+      color: #e2fbe8 !important;
+      border-color: #007d42 !important;
+    }
+    main button.bg-conecta-dark span,
+    main button.bg-conecta-dark svg,
+    [id^="modal-"] button.bg-conecta-dark span,
+    [id^="modal-"] button.bg-conecta-dark svg {
+      color: #e2fbe8 !important;
+      stroke: #e2fbe8 !important;
+    }
+
+    /* 4. Botões secundários claros (bg-slate-100 / bg-slate-200) no tema escuro e claro */
+    body.theme-light main button.bg-slate-100,
+    body.theme-light main button.bg-slate-200,
+    body.theme-light [id^="modal-"] button.bg-slate-100,
+    body.theme-light [id^="modal-"] button.bg-slate-200 {
+      background-color: #d3eee0 !important;
+      color: #050806 !important;
+      border: 1px solid #8bc9a2 !important;
+    }
+    body:not(.theme-light) main button.bg-slate-100,
+    body:not(.theme-light) main button.bg-slate-200,
+    body:not(.theme-light) [id^="modal-"] button.bg-slate-100,
+    body:not(.theme-light) [id^="modal-"] button.bg-slate-200 {
+      background-color: #2d462e !important;
+      color: #f1f8f1 !important;
+      border: 1px solid #4d734f !important;
+    }
+
+    /* 5. Botões de destaque âmbar / azul / vermelho / roxo em ambos os temas */
+    main button.bg-amber-500,
+    main button.bg-amber-600,
+    [id^="modal-"] button.bg-amber-500,
+    [id^="modal-"] button.bg-amber-600 {
+      background-color: #b45309 !important;
+      color: #ffffff !important;
+    }
+    main button.bg-blue-600,
+    [id^="modal-"] button.bg-blue-600 {
+      background-color: #1d4ed8 !important;
+      color: #ffffff !important;
+    }
+    main button.bg-red-600,
+    main button.bg-red-700,
+    main button.bg-rose-600,
+    main button.bg-rose-700,
+    [id^="modal-"] button.bg-red-600,
+    [id^="modal-"] button.bg-red-700,
+    [id^="modal-"] button.bg-rose-600,
+    [id^="modal-"] button.bg-rose-700 {
+      background-color: #b91c1c !important;
+      color: #ffffff !important;
+    }
+    main button.bg-amber-500 *,
+    main button.bg-blue-600 *,
+    main button.bg-red-600 *,
+    main button.bg-rose-600 *,
+    [id^="modal-"] button.bg-amber-500 *,
+    [id^="modal-"] button.bg-blue-600 *,
+    [id^="modal-"] button.bg-red-600 *,
+    [id^="modal-"] button.bg-rose-600 * {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
+    /* 6. Garante legibilidade de qualquer botão/link sem cor explícita dentro de main/modais/portal */
+    body.theme-light #public-portal a.text-xs.font-bold,
+    body.theme-light #public-portal a.text-xs.font-extrabold {
+      color: #006837 !important;
+    }
+    body:not(.theme-light) #public-portal a.text-xs.font-bold,
+    body:not(.theme-light) #public-portal a.text-xs.font-extrabold {
+      color: #4ade80 !important;
+    }
+  
+
+    /* ==================== BOTÃO + NOVO LANÇAMENTO NA ABA FINANCEIRO (CLARO E ESCURO) ==================== */
+    #tab-financeiro button[onclick*="abrirModalFinanceiro"],
+    button[onclick*="abrirModalFinanceiro"] {
+      background: linear-gradient(135deg, #008a4b 0%, #006837 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #00522b !important;
+      font-weight: 700 !important;
+      box-shadow: 0 3px 10px rgba(0, 104, 55, 0.22) !important;
+    }
+    body:not(.theme-light) #tab-financeiro button[onclick*="abrirModalFinanceiro"],
+    body:not(.theme-light) button[onclick*="abrirModalFinanceiro"] {
+      background: linear-gradient(135deg, #00A859 0%, #007d42 100%) !important;
+      color: #ffffff !important;
+      border: 1.5px solid #86efac !important;
+      box-shadow: 0 4px 14px rgba(0, 168, 89, 0.35) !important;
+    }
+    #tab-financeiro button[onclick*="abrirModalFinanceiro"] *,
+    button[onclick*="abrirModalFinanceiro"] * {
+      color: #ffffff !important;
+      stroke: #ffffff !important;
+    }
+
+
+
+    /* ==================== ALINHAMENTO HOMOGÊNEO DO MODAL FINANCEIRO (PC E SMARTPHONE) ==================== */
+    #modal-financeiro > div {
+      max-width: 560px !important;
+      width: 100% !important;
+      box-sizing: border-box !important;
+    }
+    #form-financeiro {
+      display: flex !important;
+      flex-direction: column !important;
+      gap: 0.75rem !important;
+    }
+    #form-financeiro > div {
+      min-width: 0 !important;
+      width: 100% !important;
+    }
+    #form-financeiro label {
+      display: flex !important;
+      align-items: flex-end !important;
+      min-height: 1.5rem !important;
+      line-height: 1.2 !important;
+      margin-bottom: 0.3rem !important;
+      white-space: nowrap !important;
+    }
+    #form-financeiro input:not([type="checkbox"]),
+    #form-financeiro select {
+      width: 100% !important;
+      min-width: 0 !important;
+      height: 2.5rem !important;
+      box-sizing: border-box !important;
+    }
+    /* Linha de 3 colunas: Vencimento / Prev. Pagto. / Status */
+    #form-financeiro .grid.grid-cols-1.sm\:grid-cols-3 {
+      display: grid !important;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+      gap: 0.65rem !important;
+      align-items: end !important;
+    }
+    /* Linha de 2 colunas: Grupo / Valor e Parcelamento */
+    #form-financeiro .grid.grid-cols-2,
+    #form-financeiro .grid.grid-cols-1.sm\:grid-cols-2 {
+      display: grid !important;
+      grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+      gap: 0.65rem !important;
+      align-items: center !important;
+    }
+    /* Bloco de Parcelamento alinhado de forma homogênea */
+    #fin-parcelamento-box {
+      padding: 0.75rem 0.85rem !important;
+      border-radius: 0.85rem !important;
+    }
+    #fin-parcelamento-box label {
+      white-space: normal !important;
+      min-height: 1.75rem !important;
+      align-items: center !important;
+    }
+    /* Rodapé de botões Cancelar e Salvar alinhados na mesma linha */
+    #form-financeiro > div.flex.justify-end.gap-2 {
+      display: flex !important;
+      flex-direction: row !important;
+      justify-content: flex-end !important;
+      align-items: center !important;
+      gap: 0.6rem !important;
+      padding-top: 0.5rem !important;
+    }
+    #form-financeiro > div.flex.justify-end.gap-2 button {
+      height: 2.5rem !important;
+      min-width: 108px !important;
+      display: inline-flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      padding: 0 1.1rem !important;
+      white-space: nowrap !important;
+    }
+
+    /* Ajustes específicos para smartphone (até 639px) sem quebrar campos */
+    @media (max-width: 639px) {
+      #modal-financeiro {
+        padding: 0.65rem !important;
+      }
+      #modal-financeiro > div {
+        padding: 1rem !important;
+        max-height: 92vh !important;
+      }
+      #form-financeiro .grid.grid-cols-1.sm\:grid-cols-3 {
+        grid-template-columns: 1fr !important;
+        gap: 0.6rem !important;
+      }
+      #form-financeiro .grid.grid-cols-2,
+      #form-financeiro .grid.grid-cols-1.sm\:grid-cols-2 {
+        grid-template-columns: 1fr !important;
+        gap: 0.6rem !important;
+      }
+      #form-financeiro label {
+        white-space: normal !important;
+        min-height: auto !important;
+        align-items: center !important;
+      }
+      #form-financeiro > div.flex.justify-end.gap-2 {
+        display: grid !important;
+        grid-template-columns: 1fr 1fr !important;
+        gap: 0.6rem !important;
+      }
+      #form-financeiro > div.flex.justify-end.gap-2 button {
+        width: 100% !important;
+        min-width: 0 !important;
+      }
+    }
+
+</style>
 </head>
 <body class="text-slate-800 min-h-screen flex flex-col">
 
@@ -1469,7 +1782,7 @@
           <p class="text-[11px] text-slate-500 text-center mt-1">Se digitar apenas o nome (ex.: MARCAO), o sistema completa <strong>@conecta.com</strong> automaticamente.</p>
         </div>
         <div>
-          <label id="login-label" class="block text-slate-700 font-semibold mb-1.5 text-center">Digite sua senha de acesso</label>
+          <label id="login-senha-label" class="block text-slate-700 font-semibold mb-1.5 text-center">Digite sua senha de acesso</label>
           <input
             id="login-senha"
             type="password"
@@ -1503,7 +1816,7 @@
           C
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight">CONECTA</h1>
+          <h1 class="text-base sm:text-lg font-extrabold tracking-wide text-conecta-green leading-tight flex flex-wrap items-center gap-x-2 gap-y-0.5">CONECTA <span id="app-version" class="inline-flex items-center rounded-md border border-amber-400 bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold tracking-normal text-amber-900" title="Release Candidate 2 — Ambiente de produção">v1.1.0 RC2 · PRODUÇÃO</span></h1>
           <p id="header-subtitle" class="text-[11px] sm:text-xs text-sky-800 font-semibold tracking-wider uppercase leading-tight">Segurança e Climatização</p>
         </div>
       </div>
@@ -1872,7 +2185,7 @@
         <input type="hidden" id="filtro-fin-area" value="todos" />
         <input type="hidden" id="filtro-fin-periodo" value="todos" />
         <input type="hidden" id="filtro-fin-tipo" value="todos" />
-        <input type="hidden" id="filtro-fin-status" value="todos" />
+
 
         <!-- Filtro Geral por Área (Global por padrão ao entrar na aba) -->
         <div class="period-group-box space-y-2">
@@ -1976,6 +2289,13 @@
       </div>
 
       <div class="bg-white p-3 rounded-xl border border-slate-200 flex flex-wrap items-center gap-2.5 text-xs">
+        <div class="flex items-center gap-2">
+          <label for="filtro-fin-status" class="font-bold text-slate-700">Situação:</label>
+          <select id="filtro-fin-status" onchange="renderFinanceiro()" class="border rounded-lg px-3 py-2 text-xs font-semibold">
+            <option value="todos">Todos</option><option value="pago">Baixados (Pagos / Recebidos)</option><option value="pendente">Pendentes</option>
+          </select>
+          <button type="button" onclick="mostrarBaixadosFinanceiro()" class="bg-amber-500/15 text-amber-600 px-3 py-2 rounded-lg font-bold">Ver todos os baixados</button>
+        </div>
         <input id="busca-financeiro" oninput="renderFinanceiro()" type="text" placeholder="Buscar lançamento por descrição, fornecedor ou conta..." class="flex-1 min-w-[210px] border rounded-lg px-3.5 py-2 text-xs" />
         <div class="flex items-center gap-2">
           <label class="font-bold text-slate-700">Origem / Grupo:</label>
@@ -2863,8 +3183,30 @@
           <canvas id="signature-pad" width="540" height="120" class="w-full bg-white border border-slate-300 rounded-lg"></canvas>
         </div>
 
+        <div id="os-itens-execucao-box" class="border rounded-xl p-3.5 bg-slate-50 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <label class="font-bold text-slate-800 block text-xs uppercase">Itens da OS Executada (Estoque / Quantidades / Adicionais)</label>
+              <p id="os-itens-permissao-hint" class="text-[11px] text-slate-500">Valores da OS executada prevalecem sobre a base do orçamento ao fechar a OS e gerar o Financeiro.</p>
+            </div>
+            <div id="os-admin-add-item-bar" class="flex flex-wrap items-center gap-1.5">
+              <select id="os-catalogo-select" class="border bg-white rounded-lg px-2 py-1.5 text-xs max-w-[210px]"></select>
+              <input id="os-add-item-qtd" type="number" step="0.01" min="0.01" value="1" class="w-16 border bg-white rounded-lg px-2 py-1.5 text-xs font-bold" title="Quantidade / Metragem" />
+              <button type="button" onclick="adicionarItemNaOSExecucao()" class="text-xs bg-conecta-green hover:bg-conecta-emerald text-white px-2.5 py-1.5 rounded-lg font-semibold">+ Incluir Item</button>
+            </div>
+          </div>
+          <div id="os-itens-execucao-lista" class="space-y-2"></div>
+        </div>
+
+        <div id="os-vinculo-orcamento-box" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs flex flex-wrap items-center justify-between gap-2">
+          <div id="os-vinculo-orcamento-texto" class="text-amber-950 font-semibold"></div>
+          <button type="button" id="btn-cancelar-abertura-os" onclick="cancelarAberturaOSParaRevisao()" class="hidden px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs">
+            ↩ Cancelar abertura de OS (Revisar Orçamento)
+          </button>
+        </div>
+
         <div class="flex flex-wrap justify-between items-center gap-2 pt-2">
-          <div class="flex gap-2">
+          <div class="flex flex-wrap gap-2">
             <button type="button" id="btn-os-iniciar-modal" onclick="marcarOSIniciadaNoModal()" class="hidden px-3 py-2 rounded-lg bg-amber-500 text-white font-semibold text-xs">▶ Iniciar Serviço</button>
             <button type="button" id="btn-os-fechar-modal" onclick="marcarOSConcluidaNoModal()" class="hidden px-3 py-2 rounded-lg bg-conecta-dark text-conecta-lime font-semibold text-xs">✓ Fechar / Concluir OS</button>
           </div>
@@ -2893,7 +3235,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-medium mb-1">Grupo (Nível 1) *</label>
-            <select id="fin-tipo" required onchange="alternarFornecedorFinanceiro(); popularSelectPlanoContas('fin-conta', document.getElementById('fin-tipo').value);" class="w-full border rounded-lg px-3 py-2 font-semibold">
+            <select id="fin-tipo" required onchange="aoAlterarGrupoFinanceiroModal()'fin-conta', document.getElementById('fin-tipo').value);" class="w-full border rounded-lg px-3 py-2 font-semibold">
               <option value="">Selecione o grupo...</option>
               <option value="receita">Receita (Crédito / A Receber)</option>
               <option value="despesa">Despesa (Débito / A Pagar)</option>
@@ -2918,7 +3260,7 @@
             <input id="fin-vencimento" type="date" required class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
-            <label class="block font-medium mb-1">Data Prevista Pagto.</label>
+            <label class="block font-medium mb-1">Prev. Pagto.</label>
             <input id="fin-data-prevista" type="date" class="w-full border rounded-lg px-3 py-2" />
           </div>
           <div>
@@ -2927,6 +3269,29 @@
               <option value="pendente">Pendente / Previsto</option>
               <option value="pago">Pago / Recebido</option>
             </select>
+          </div>
+        </div>
+        <div id="fin-parcelamento-box" class="border rounded-xl p-3 bg-emerald-50/50 space-y-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+            <div>
+              <label class="block text-xs font-bold text-slate-700 mb-1">Parcelamento (Divisão Exata em Centavos)</label>
+              <select id="fin-parcelas" onchange="atualizarPreviewParcelamentoFinanceiro()" class="w-full border bg-white rounded-lg px-3 py-2 text-xs font-bold">
+                <option value="1">1x (À vista / Parcela única)</option>
+                <option value="2">2x</option>
+                <option value="3">3x</option>
+                <option value="4">4x</option>
+                <option value="5">5x</option>
+                <option value="6">6x</option>
+                <option value="8">8x</option>
+                <option value="10">10x</option>
+                <option value="12">12x</option>
+                <option value="18">18x</option>
+                <option value="24">24x</option>
+              </select>
+            </div>
+            <div>
+              <p class="text-[11px] font-semibold text-conecta-emerald" id="fin-parcelas-preview">Parcela única: 1x no vencimento informado.</p>
+            </div>
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -3000,6 +3365,26 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODAL GRID SOMENTE-VISUALIZAÇÃO: PARCELAS VINCULADAS À OS ==================== -->
+  <div id="modal-os-parcelas-divergencia" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[78] p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-2xl w-full p-6 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-rose-600">Proteção Financeira • Somente Visualização</span>
+          <h3 id="os-div-titulo" class="font-bold text-lg text-slate-800 mt-0.5">Parcelas Vinculadas à OS</h3>
+          <p id="os-div-sub" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" onclick="fecharModal('modal-os-parcelas-divergencia')" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+      <div id="os-div-alerta" class="p-3.5 rounded-xl bg-rose-50 border border-rose-300 text-xs text-rose-900 space-y-1 font-medium"></div>
+      <div id="os-div-grid" class="overflow-x-auto border rounded-xl"></div>
+      <div class="flex justify-end gap-2 pt-2 border-t">
+        <button type="button" onclick="fecharModal('modal-os-parcelas-divergencia')" class="px-4 py-2 rounded-xl bg-conecta-green hover:bg-conecta-emerald text-white text-xs font-bold">Fechar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== MODAL CONFIRMAÇÃO CUSTOMIZADO ==================== -->
   <div id="modal-confirm" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[70] p-4 no-print">
     <div class="bg-white rounded-2xl max-w-sm w-full p-6 space-y-4 shadow-2xl">
@@ -3057,13 +3442,46 @@
     </div>
   </div>
 
+
+  <!-- ==================== MODAL DE CONFERÊNCIA DE PARCELAS (DATAS +30d E CENTAVOS EXATOS) ==================== -->
+  <div id="modal-conferencia-parcelas" class="fixed inset-0 bg-black/70 hidden items-center justify-center z-[80] p-4 no-print">
+    <div class="bg-white rounded-2xl max-w-xl w-full p-6 max-h-[90vh] overflow-y-auto space-y-4 shadow-2xl">
+      <div class="flex items-start justify-between gap-3 border-b pb-3">
+        <div>
+          <span class="text-[10px] font-extrabold uppercase tracking-wider text-conecta-green">Conferência de Parcelamento</span>
+          <h3 id="conf-parc-titulo" class="font-bold text-lg text-slate-800 mt-0.5">Parcelas do Lançamento</h3>
+          <p id="conf-parc-sub" class="text-xs text-slate-500">1ª parcela no ato (vencimento base) e demais a cada 30 dias. Ajuste datas ou valores se necessário.</p>
+        </div>
+        <button type="button" onclick="cancelarConferenciaParcelas()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none">&times;</button>
+      </div>
+
+      <div id="conf-parc-resumo-topo" class="p-3 rounded-xl bg-emerald-50 border border-conecta-green/30 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+      <div id="conf-parc-lista" class="space-y-2.5 text-xs"></div>
+
+      <div id="conf-parc-validacao" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs flex flex-wrap items-center justify-between gap-2"></div>
+
+      <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t">
+        <button type="button" onclick="recalcularParcelasPadraoModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+          ↻ Redistribuir Igual (+30d)
+        </button>
+        <div class="flex gap-2">
+          <button type="button" onclick="cancelarConferenciaParcelas()" class="px-4 py-2 rounded-xl border text-slate-600 text-xs font-semibold">Voltar / Editar</button>
+          <button type="button" id="btn-confirmar-parcelas-lote" onclick="confirmarGravarParcelasConferidas()" class="px-4 py-2 rounded-xl bg-conecta-green hover:bg-conecta-emerald text-white text-xs font-bold shadow-sm">
+            Confirmar e Gravar Parcelas
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- ÁREA OCULTA DE IMPRESSÃO / PDF -->
   <div id="print-area" class="hidden"></div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { initializeFirestore, memoryLocalCache, collection, doc, setDoc, getDoc, getDocs, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { initializeFirestore, memoryLocalCache, collection, doc, setDoc, getDoc, getDocs, getDocsFromServer, deleteDoc, onSnapshot, runTransaction } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAtb3TTCPmjC70xSRDG69m_99nwdjbt-2Q",
@@ -3079,9 +3497,19 @@
     const CLOUDINARY_URL = `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`;
     const TEMPO_INATIVIDADE_MS = 3 * 60 * 1000;
 
+    // Proteção de publicação: preencher com os domínios oficiais confirmados.
+    const DOMINIOS_PRODUCAO = ["www.conectasolucoesitaperuna.com.br", "conectasolucoesitaperuna.com.br"];
+    if (location.protocol !== 'https:' || !DOMINIOS_PRODUCAO.includes(location.hostname)) {
+      const aviso = document.createElement('div');
+      aviso.textContent = 'CONECTA: acesso ao banco de produção bloqueado. Utilize o endereço oficial da CONECTA.';
+      aviso.style.cssText = 'position:fixed;inset:0;z-index:999999;background:white;color:#991b1b;padding:40px;font: bold 20px sans-serif';
+      document.body.appendChild(aviso);
+      throw new Error('DOMINIO_PRODUCAO_NAO_AUTORIZADO');
+    }
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const db = initializeFirestore(app, { localCache: memoryLocalCache() });
+
 
     let activeUnsubscribe = null;
     let timerInatividade = null;
@@ -3089,6 +3517,7 @@
     let chartOsArea = null;
 
     const state = {
+      itensOSTemp: [],
       usuarioAtual: null,
       perfil: 'tecnico',
       usuarios: [],
@@ -3109,6 +3538,155 @@
       calAno: new Date().getFullYear(),
       calMes: new Date().getMonth(),
       calDiaSelecionado: ''
+    };
+
+    window.state = state; // referência única para integrações legadas
+    function dividirEmCentavos(valorTotal, qtdParcelas) {
+      const n = Math.max(1, parseInt(qtdParcelas || 1, 10));
+      const totalCentavos = Math.round(Number(valorTotal || 0) * 100);
+      if (totalCentavos <= 0) return Array.from({ length: n }, () => 0);
+      const baseCentavos = Math.floor(totalCentavos / n);
+      const restoCentavos = totalCentavos - (baseCentavos * n);
+      return Array.from({ length: n }, (_, idx) => {
+        const cent = baseCentavos + (idx < restoCentavos ? 1 : 0);
+        return Number((cent / 100).toFixed(2));
+      });
+    }
+    window.dividirEmCentavos = dividirEmCentavos;
+    function obterParcelasVinculadasOS(osObj) {
+      if (!osObj) return [];
+      const osId = osObj.id;
+      const osNum = osObj.numero;
+      return (state.financeiro || []).filter(f => {
+        const porId = osId && (f.origemId === osId || f.osId === osId || String(f.id || '').includes(osId));
+        const porNum = osNum && typeof f.descricao === 'string' && f.descricao.includes(osNum) && (f.origemTipo === 'os' || f.origemTipo === 'ordem_servico' || String(f.id || '').startsWith('fin_os_'));
+        return !!(porId || porNum);
+      });
+    }
+    function renderItensOSExecucao() {
+      const boxLista = document.getElementById('os-itens-execucao-lista');
+      const selCat = document.getElementById('os-catalogo-select');
+      const barAdmin = document.getElementById('os-admin-add-item-bar');
+      const hintEl = document.getElementById('os-itens-permissao-hint');
+      if (!boxLista) return;
+
+      const osAtual = state.os.find(o => o.id === document.getElementById('os-id')?.value);
+      const ehAdmin = state.perfil === 'admin' && !osAtual?.estoqueBaixado && osAtual?.status !== 'concluida';
+      if (barAdmin) barAdmin.classList.toggle('hidden', !ehAdmin);
+      if (hintEl) {
+        hintEl.textContent = ehAdmin
+          ? 'Permissão de Administrador: ajuste quantidades (+ / -), inclua itens/metragens adicionais e componha o valor final da OS ao fechar.'
+          : 'Itens em consulta para técnicos e OS concluídas ou com estoque baixado.';
+      }
+
+      if (selCat) {
+        const itensCat = (state.produtos || []).filter(p => p.tipo === 'produto');
+        selCat.innerHTML = '<option value="">Selecione item do estoque...</option>' +
+          itensCat.map(p => `<option value="${p.id}">${escapeHtml(p.nome)} (Disp.: ${Number(p.estoqueAtual || 0)} • ${formatBRL(p.precoVenda || 0)})</option>`).join('');
+      }
+
+      const itens = Array.isArray(state.itensOSTemp) ? state.itensOSTemp : [];
+      if (!itens.length) {
+        boxLista.innerHTML = '<p class="text-xs text-slate-400">Nenhum item vinculado a esta OS ainda.</p>';
+        return;
+      }
+
+      boxLista.innerHTML = itens.map((it, idx) => {
+        const prod = (state.produtos || []).find(p => p.id === it.produtoId);
+        const disp = prod ? Number(prod.estoqueAtual || 0) : null;
+        const qtd = Number(it.qtd || 1);
+        const vUnit = Number(it.valorUnit || 0);
+        const subtotal = Number((qtd * vUnit).toFixed(2));
+        const insuficiente = disp !== null && qtd > disp;
+        return `
+          <div class="p-2.5 rounded-lg border ${insuficiente ? 'border-rose-400 bg-rose-50/40' : 'border-slate-200 bg-white'} flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="min-w-[180px] flex-1">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <strong class="text-slate-800">${escapeHtml(it.descricao || 'Item')}</strong>
+                ${it.adicional ? '<span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">ADICIONAL</span>' : '<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-[10px]">ORÇAMENTO</span>'}
+              </div>
+              <p class="text-[11px] ${insuficiente ? 'text-rose-700 font-bold' : 'text-slate-500'}">
+                Unit.: ${formatBRL(vUnit)}${disp !== null ? ` • Estoque disp.: <strong>${disp}</strong>` : ''}${insuficiente ? ' ⚠ SALDO INSUFICIENTE' : ''}
+              </p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-[11px] font-semibold text-slate-600">Qtd:</label>
+              <input type="number" step="0.01" min="0.01" value="${qtd}" ${ehAdmin ? '' : 'disabled'}
+                onchange="alterarQtdItemOS(${idx}, this.value)"
+                class="w-20 border rounded-lg px-2 py-1 text-xs font-bold text-center" />
+              <span class="font-extrabold text-conecta-emerald min-w-[78px] text-right">${formatBRL(subtotal)}</span>
+              ${ehAdmin ? `<button type="button" onclick="removerItemOS(${idx})" class="px-2 py-1 rounded bg-rose-100 text-rose-700 font-bold" title="Remover item">✕</button>` : ''}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function recalcularTotalOSComItens(forcarAtualizacaoCampo = false) {
+      const itens = Array.isArray(state.itensOSTemp) ? state.itensOSTemp : [];
+      const somaItens = Number(itens.reduce((acc, it) => acc + (Number(it.qtd || 0) * Number(it.valorUnit || 0)), 0).toFixed(2));
+      const campoValor = document.getElementById('os-valor');
+      if (campoValor && (forcarAtualizacaoCampo || Number(campoValor.value || 0) === 0 || itens.some(i => i.adicional))) {
+        campoValor.value = somaItens.toFixed(2);
+      }
+    }
+
+
+    function podeEditarItensOS() {
+      const o = state.os.find(x => x.id === document.getElementById('os-id')?.value);
+      return state.perfil === 'admin' && !o?.estoqueBaixado && o?.status !== 'concluida';
+    }
+    window.adicionarItemNaOSExecucao = () => {
+      if (!podeEditarItensOS()) {
+        showToast('Apenas administradores podem incluir itens adicionais na OS. Solicite ao administrador.', 'warning');
+        return;
+      }
+      const prodId = document.getElementById('os-catalogo-select')?.value || '';
+      const qtd = Number(document.getElementById('os-add-item-qtd')?.value || 1);
+      if (!prodId) { showToast('Selecione um item do estoque.', 'warning'); return; }
+      if (!Number.isFinite(qtd) || qtd <= 0) { showToast('Informe uma quantidade/metragem maior que zero.', 'warning'); return; }
+      const prod = (state.produtos || []).find(p => p.id === prodId);
+      if (!prod || prod.tipo !== 'produto') return;
+      const existenteIdx = state.itensOSTemp.findIndex(x => x.produtoId === prod.id);
+      if (existenteIdx >= 0) {
+        state.itensOSTemp[existenteIdx].qtd = Number((Number(state.itensOSTemp[existenteIdx].qtd || 0) + qtd).toFixed(2));
+        state.itensOSTemp[existenteIdx].adicional = true;
+      } else {
+        state.itensOSTemp.push({
+          produtoId: prod.id,
+          descricao: prod.nome,
+          qtd,
+          valorUnit: Number(prod.precoVenda || 0),
+          custoUnit: Number(prod.precoCusto || 0),
+          adicional: true
+        });
+      }
+      renderItensOSExecucao();
+      recalcularTotalOSComItens(true);
+      showToast(`Item "${prod.nome}" adicionado à OS.`, 'success');
+    };
+
+    window.alterarQtdItemOS = (idx, novaQtd) => {
+      if (!podeEditarItensOS()) {
+        showToast('Apenas administradores podem alterar quantidades na OS. Solicite ao administrador.', 'warning');
+        renderItensOSExecucao();
+        return;
+      }
+      const q = Number(novaQtd || 0);
+      if (!Number.isFinite(q) || q <= 0) { showToast('A quantidade deve ser maior que zero.', 'warning'); renderItensOSExecucao(); return; }
+      if (!state.itensOSTemp[idx]) return;
+      state.itensOSTemp[idx].qtd = q;
+      renderItensOSExecucao();
+      recalcularTotalOSComItens(true);
+    };
+
+    window.removerItemOS = (idx) => {
+      if (!podeEditarItensOS()) {
+        showToast('Apenas administradores podem remover itens da OS. Solicite ao administrador.', 'warning');
+        return;
+      }
+      state.itensOSTemp.splice(idx, 1);
+      renderItensOSExecucao();
+      recalcularTotalOSComItens(true);
     };
 
     // =========================================================================
@@ -3305,31 +3883,6 @@
         btnCancel.onclick = () => limpar(false);
         modal.classList.remove('hidden');
         modal.classList.add('flex');
-      });
-    };
-
-    window.pedirNumeroParcelas = (titulo, mensagem, valorPadrao = 1) => {
-      return new Promise((resolve) => {
-        const modal = document.getElementById('modal-prompt');
-        const input = document.getElementById('prompt-input');
-        document.getElementById('prompt-titulo').textContent = titulo;
-        document.getElementById('prompt-mensagem').textContent = mensagem;
-        input.value = valorPadrao;
-        const btnOk = document.getElementById('prompt-btn-ok');
-        const btnCancel = document.getElementById('prompt-btn-cancelar');
-
-        const limpar = (val) => {
-          modal.classList.add('hidden');
-          modal.classList.remove('flex');
-          btnOk.onclick = null;
-          btnCancel.onclick = null;
-          resolve(val);
-        };
-        btnOk.onclick = () => limpar(Math.max(1, Number(input.value || 1)));
-        btnCancel.onclick = () => limpar(null);
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-        setTimeout(() => input.focus(), 60);
       });
     };
 
@@ -3819,10 +4372,10 @@
             const elPer = document.getElementById('filtro-fin-periodo');
             const elIni = document.getElementById('filtro-fin-inicio');
             const elFim = document.getElementById('filtro-fin-fim');
-            if (elArea) elArea.value = 'todos';
-            if (elPer) elPer.value = 'todos';
-            if (elIni) elIni.value = '';
-            if (elFim) elFim.value = '';
+            if (elArea && !elArea.value) elArea.value = 'todos';
+            if (elPer && !elPer.value) elPer.value = 'todos';
+            if (elIni && state._filtroFinIniPreservado !== undefined) elIni.value = state._filtroFinIniPreservado;
+            if (elFim && state._filtroFinFimPreservado !== undefined) elFim.value = state._filtroFinFimPreservado;
             Promise.all([
               state.os.length ? Promise.resolve(state.os) : carregarColecao('ordens_servico').catch(() => []),
               state.clientes.length ? Promise.resolve(state.clientes) : carregarColecao('clientes').catch(() => [])
@@ -4264,16 +4817,16 @@
       if (!o) return;
       const agora = new Date().toISOString();
       try {
-        await salvarDocumento('ordens_servico', osId, {
+        await salvarOSComEstoque(osId, {
           status: 'em_andamento',
           iniciadaEm: o.iniciadaEm || agora,
           atualizadoPor: state.usuarioAtual?.nome || '',
           atualizadoEm: agora
-        });
+        }, o);
         showToast(`${o.numero} iniciada! Cronômetro em campo ativo.`, 'info');
         await carregarPainelSobDemanda();
         editarOS(osId);
-      } catch (err) {}
+      } catch (err) { showToast(err.message, 'error'); }
     };
 
     function renderGraficosPainel() {
@@ -6480,39 +7033,114 @@ function ehSmartphoneOuTablet() {
 
     window.confirmarAprovacaoEGerarOS = async (e) => {
       e.preventDefault();
+      if (!garantirOnlineParaEscrita()) return;
       const orcId = document.getElementById('ag-orc-id').value;
       const dataAg = document.getElementById('ag-data').value;
       const tecnico = document.getElementById('ag-tecnico').value;
-      const orc = state.orcamentos.find(x => x.id === orcId);
-      if (!orc || !dataAg || !tecnico) return;
-      try {
-        const osId = `os_${Date.now()}`;
-        const osNumero = await proximoNumero('ultimaOS', 'OS');
-        const resumoItens = (orc.itens || []).map(i => `• ${i.qtd}x ${escapeHtml(formatarDescricaoItemComCodigo(i.descricao, i.produtoId))} (${formatBRL(i.valorUnit)})`).join('\n');
-        const agoraISO = new Date().toISOString();
-        const dGarantia = new Date(dataAg + 'T12:00:00'); dGarantia.setDate(dGarantia.getDate() + 90);
-        const cliEnd = orc.clienteEndereco || state.clientes.find(c => c.id === orc.clienteId)?.endereco || '';
+      if (!orcId || !dataAg || !tecnico) return;
 
-        await salvarDocumento('ordens_servico', osId, {
-          numero: osNumero, orcamentoId: orc.id, orcamentoNumero: orc.numero, orcamentoCriadoEm: orc.criadoEm || agoraISO,
-          criadaEm: agoraISO, iniciadaEm: null, concluidaEm: null, clienteId: orc.clienteId, clienteNome: orc.clienteNome,
-          clienteEndereco: cliEnd,
-          categoria: orc.categoria || 'seguranca', dataAgendamento: dataAg, status: 'agendada', garantiaDias: 90,
-          garantiaAte: dGarantia.toISOString().split('T')[0], tecnico, valorTotal: orc.valorTotal || 0,
-          relato: `Aprovado via ${orc.numero}:\n${resumoItens}${orc.obs ? '\nObs: ' + orc.obs : ''}`,
-          itens: orc.itens || [], estoqueBaixado: false,
-          laudo: '', checklist: [], fotosAntes: [...(orc.fotos || [])], fotosDepois: [], assinatura: '', lancadoFinanceiro: false,
-          criadoPor: state.usuarioAtual?.nome || '', atualizadoPor: state.usuarioAtual?.nome || '', atualizadoEm: agoraISO
+      try {
+        await executarComBloqueioConcorrencia(`aprovar_orc_${orcId}`, async () => {
+          const orcBase = state.orcamentos.find(x => x.id === orcId);
+          if (orcBase?.clienteId && await verificarBloqueioCliente(orcBase.clienteId)) {
+            throw new Error('CLIENTE_BLOQUEADO');
+          }
+
+          const ano = new Date().getFullYear();
+          const orcRef = doc(db, 'orcamentos', orcId);
+          const contRef = doc(db, 'configuracoes', 'contadores');
+          const osId = `os_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+          const osRef = doc(db, 'ordens_servico', osId);
+
+          let resultadoTx = null;
+          await runTransaction(db, async (tx) => {
+            const orcSnap = await tx.get(orcRef);
+            if (!orcSnap.exists()) {
+              throw new Error('ORCAMENTO_INEXISTENTE');
+            }
+            const orcAtual = orcSnap.data();
+            if (orcAtual.osGeradaId) {
+              throw new Error(`OS_JA_GERADA:${orcAtual.osGeradaNumero || orcAtual.osGeradaId}`);
+            }
+
+            const contSnap = await tx.get(contRef);
+            const atualSeq = contSnap.exists() ? Number(contSnap.data().ultimaOS || 0) : 0;
+            const proxSeq = atualSeq + 1;
+            const osNumero = `OS-${ano}-${String(proxSeq).padStart(4, '0')}`;
+
+            const resumoItens = (orcAtual.itens || [])
+              .map(i => `• ${i.qtd}x ${i.descricao} (${formatBRL(i.valorUnit)})`)
+              .join('\n');
+            const agoraISO = new Date().toISOString();
+            const dGarantia = new Date(dataAg + 'T12:00:00');
+            dGarantia.setDate(dGarantia.getDate() + 90);
+            const cliEnd = orcAtual.clienteEndereco || state.clientes.find(c => c.id === orcAtual.clienteId)?.endereco || '';
+            const historicoStatus = { ...(orcAtual.historicoStatus || {}) };
+            historicoStatus.aprovado = formatarDataHoraBR(new Date());
+
+            tx.set(contRef, { ultimaOS: proxSeq }, { merge: true });
+            tx.set(osRef, {
+              numero: osNumero,
+              orcamentoId: orcId,
+              orcamentoNumero: orcAtual.numero || '',
+              orcamentoCriadoEm: orcAtual.criadoEm || agoraISO,
+              criadaEm: agoraISO,
+              iniciadaEm: null,
+              concluidaEm: null,
+              clienteId: orcAtual.clienteId,
+              clienteNome: orcAtual.clienteNome,
+              clienteEndereco: cliEnd,
+              categoria: orcAtual.categoria || 'seguranca',
+              dataAgendamento: dataAg,
+              status: 'agendada',
+              garantiaDias: 90,
+              garantiaAte: dGarantia.toISOString().split('T')[0],
+              tecnico,
+              valorTotal: Number(orcAtual.valorTotal || 0),
+              relato: `Aprovado via ${orcAtual.numero || orcId}:\n${resumoItens}${orcAtual.obs ? '\nObs: ' + orcAtual.obs : ''}`,
+              itens: orcAtual.itens || [],
+              estoqueBaixado: false,
+              laudo: '',
+              checklist: [],
+              fotosAntes: [...(orcAtual.fotos || [])],
+              fotosDepois: [],
+              assinatura: '',
+              lancadoFinanceiro: false,
+              criadoPor: state.usuarioAtual?.nome || '',
+              atualizadoPor: state.usuarioAtual?.nome || '',
+              atualizadoEm: agoraISO
+            }, { merge: true });
+
+            tx.set(orcRef, {
+              status: 'aprovado',
+              historicoStatus,
+              osGeradaId: osId,
+              osGeradaNumero: osNumero,
+              atualizadoPor: state.usuarioAtual?.nome || '',
+              atualizadoEm: agoraISO
+            }, { merge: true });
+
+            resultadoTx = { osNumero, orcNumero: orcAtual.numero || orcId };
+          });
+
+          fecharModal('modal-agendar-os');
+          showToast(`${resultadoTx.orcNumero} aprovado e ${resultadoTx.osNumero} gerada para ${tecnico}!`, 'success');
         });
-        const historicoStatus = { ...(orc.historicoStatus || {}), aprovado: formatarDataHoraBR(new Date()) };
-        await salvarDocumento('orcamentos', orc.id, {
-          status: 'aprovado', historicoStatus, osGeradaId: osId, osGeradaNumero: osNumero,
-          aprovadoPor: state.usuarioAtual?.nome || ''
-        });
-        fecharModal('modal-agendar-os');
-        showToast(`${osNumero} agendada para ${formatarDataBR(dataAg)} (${tecnico})!`, 'success');
-        switchTab('os');
-      } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao gerar OS.', 'error'); }
+      } catch (err) {
+        if (err.message === 'OFFLINE_BLOCKED' || err.message === 'CLIENTE_BLOQUEADO') return;
+        if (err.message === 'OPERACAO_EM_ANDAMENTO') {
+          showToast('Aprovação já em processamento. Aguarde...', 'warning');
+          return;
+        }
+        if (String(err.message || '').startsWith('OS_JA_GERADA:')) {
+          const jaNum = String(err.message).split(':')[1] || '';
+          fecharModal('modal-agendar-os');
+          showToast(`Este orçamento já possui OS vinculada (${jaNum}).`, 'warning');
+          return;
+        }
+        console.error('Erro ao aprovar orçamento e gerar OS:', err);
+        showToast('Erro ao gerar OS a partir do orçamento: ' + (err.message || 'falha inesperada'), 'error');
+      }
     };
 
     async function imagemParaDataURL(src) {
@@ -6979,6 +7607,7 @@ function ehSmartphoneOuTablet() {
     };
 
     window.abrirModalOS = async (id = null) => {
+      if (!state.produtos.length) state.produtos = await carregarColecao('produtos_kits');
       if (!state.clientes.length) state.clientes = await carregarColecao('clientes');
       if (!state.usuarios.length) state.usuarios = await carregarColecao('usuarios');
       if (!state.clientes.length) { showToast("Cadastre um cliente primeiro.", 'warning'); switchTab('clientes'); return; }
@@ -6992,6 +7621,7 @@ function ehSmartphoneOuTablet() {
       document.getElementById('os-garantia-dias').value = 90;
       popularSelectTecnicos('os-tecnico', state.usuarioAtual ? state.usuarioAtual.nome : '');
       document.querySelectorAll('.os-chk').forEach(c => c.checked = false);
+      state.itensOSTemp = [];
       state.fotosOSAntes = []; state.fotosOSDepois = []; state.fotosOSRecibo = [];
       limparAssinatura();
       const timelineBox = document.getElementById('os-timeline-box');
@@ -7024,6 +7654,12 @@ function ehSmartphoneOuTablet() {
           if (eventos.length) { timelineBox.innerHTML = eventos.map(e => `<div>• ${e}</div>`).join(''); timelineBox.classList.remove('hidden'); }
         }
       } else { document.getElementById('modal-os-titulo').textContent = "Nova Ordem de Serviço"; }
+      const osAtual = id ? state.os.find(x => x.id === id) : null;
+      state.itensOSTemp = (osAtual?.itens || osAtual?.itensOrcamento || []).map(it => ({...it}));
+      renderItensOSExecucao();
+      const vinculo = document.getElementById('os-vinculo-orcamento-box');
+      if (vinculo) vinculo.classList.add('hidden');
+      if (osAtual) sincronizarBotaoCancelarAberturaNoModalOS(osAtual);
       atualizarRotaModalOS();
       renderFotosOSPreview(); renderFotosReciboOSPreview(); abrirModal('modal-os');
     };
@@ -7114,24 +7750,118 @@ function ehSmartphoneOuTablet() {
     window.addEventListener('touchend', () => desenhando = false);
     window.limparAssinatura = () => { sigCtx.clearRect(0, 0, sigCanvas.width, sigCanvas.height); assinaturaAlterada = false; };
 
-    async function baixarEstoqueItensOS(itens) {
-      const alertasMinimo = [];
-      for (const item of itens) {
-        if (!item.produtoId || !item.qtd) continue;
-        const ref = doc(db, 'produtos_kits', item.produtoId);
-        await runTransaction(db, async (tx) => {
-          const snap = await tx.get(ref);
-          if (!snap.exists()) return;
-          const p = snap.data();
-          if (p.tipo !== 'produto') return;
-          const novoEst = Math.max(0, Number(p.estoqueAtual || 0) - Number(item.qtd || 0));
-          tx.set(ref, { estoqueAtual: novoEst }, { merge: true });
-          if (novoEst <= Number(p.estoqueMinimo || 0)) {
-            alertasMinimo.push(`${p.nome} (${novoEst} un.)`);
-          }
-        });
+
+    // =========================================================================
+    // MAAF SISTEMAS | CONECTA — Technical Upgrade 1.0 (Etapa 1)
+    // Utilitários de Centavos, Parcelamento Exato, Concorrência e Estoque
+    // =========================================================================
+    const _operacoesEmAndamento = new Set();
+
+    function reaisParaCentavos(valor) {
+      const n = Number(valor || 0);
+      if (!isFinite(n)) return 0;
+      return Math.round(n * 100);
+    }
+
+    function centavosParaReais(centavos) {
+      const c = Number(centavos || 0);
+      if (!isFinite(c)) return 0;
+      return Number((c / 100).toFixed(2));
+    }
+
+    function calcularParcelasExatasCentavos(valorTotalReais, qtdParcelas) {
+      const totalCent = reaisParaCentavos(valorTotalReais);
+      const n = Math.max(1, Math.floor(Number(qtdParcelas || 1)));
+      if (totalCent <= 0) {
+        return Array.from({ length: n }, () => 0);
       }
-      return alertasMinimo;
+      const baseCent = Math.floor(totalCent / n);
+      const restoCent = totalCent - (baseCent * n);
+      return Array.from({ length: n }, (_, idx) => {
+        const parcelaCent = idx === n - 1 ? baseCent + restoCent : baseCent;
+        return centavosParaReais(parcelaCent);
+      });
+    }
+
+    async function executarComBloqueioConcorrencia(chaveOperacao, fn) {
+      if (!chaveOperacao) return await fn();
+      if (_operacoesEmAndamento.has(chaveOperacao)) {
+        throw new Error('OPERACAO_EM_ANDAMENTO');
+      }
+      _operacoesEmAndamento.add(chaveOperacao);
+      try {
+        return await fn();
+      } finally {
+        _operacoesEmAndamento.delete(chaveOperacao);
+      }
+    }
+
+    // 1.1.03: leitura e validação de todos os produtos antes de qualquer escrita.
+    async function prepararEstoqueOS(tx, itens) {
+      const agregados = new Map();
+      for (const item of itens || []) {
+        if (!item?.produtoId) continue;
+        const qtd = Number(item.qtd);
+        if (!Number.isFinite(qtd) || qtd <= 0) throw new Error('Quantidade inválida: ' + (item.descricao || item.produtoId));
+        agregados.set(item.produtoId, (agregados.get(item.produtoId) || 0) + qtd);
+      }
+      const movimentos = [];
+      for (const [id, qtd] of agregados) {
+        const ref = doc(db, 'produtos_kits', id);
+        const snap = await tx.get(ref);
+        if (!snap.exists()) throw new Error('Produto não encontrado: ' + id);
+        const p = snap.data();
+        if (p.tipo !== 'produto') continue;
+        const saldo = Number(p.estoqueAtual ?? 0);
+        const novo = Number((saldo - qtd).toFixed(9));
+        if (!Number.isFinite(saldo) || novo < 0) throw new Error(`Estoque insuficiente: ${p.nome || id} (disponível ${saldo}, solicitado ${qtd})`);
+        movimentos.push({ref, novo, nome: p.nome || id, minimo: Number(p.estoqueMinimo || 0)});
+      }
+      return movimentos;
+    }
+
+    async function salvarOSComEstoque(id, dados, anterior, planoFinanceiro = null) {
+      if (!garantirOnlineParaEscrita()) throw new Error('OFFLINE_BLOCKED');
+      const ref = doc(db, 'ordens_servico', id);
+      return runTransaction(db, async tx => {
+        const snap = await tx.get(ref);
+        const atual = snap.exists() ? snap.data() : null;
+        if (!!atual !== !!anterior || (atual && (atual.atualizadoEm || '') !== (anterior.atualizadoEm || ''))) throw new Error('OS alterada em outra sessão. Reabra a OS antes de salvar.');
+        const alterouValor = atual && reaisParaCentavos(atual.valorTotal) !== reaisParaCentavos(dados.valorTotal);
+        const ajustes = [];
+        if (alterouValor) {
+          if (!planoFinanceiro) throw new Error('Reabra a OS para validar os vínculos financeiros.');
+          if (Boolean(atual.lancadoFinanceiro) !== Boolean(anterior.lancadoFinanceiro) || (atual.lancadoFinanceiroEm || '') !== (anterior.lancadoFinanceiroEm || '')) throw new Error('Financeiro alterado em outra sessão. Reabra a OS.');
+          const com = await tx.get(doc(db, 'financeiro', `com_${id}`));
+          if (com.exists()) throw new Error('OS com comissão provisionada: alteração de valor exige revisão da comissão.');
+          for (const [i, p] of planoFinanceiro.parcelas.entries()) {
+            const refFin = doc(db, 'financeiro', p.id);
+            const fin = await tx.get(refFin);
+            if (!fin.exists() || JSON.stringify(fin.data(), Object.keys(fin.data()).sort()) !== JSON.stringify(p.dados, Object.keys(p.dados).sort())) throw new Error('Título financeiro alterado em outra sessão. Reabra a OS.');
+            if (temBaixaFinanceiraOS(fin.data())) throw new Error('Existe baixa financeira ativa.');
+            ajustes.push({ref:refFin, valor:planoFinanceiro.valores[i]});
+          }
+        }
+        const itensAtuais = atual?.itens || atual?.itensOrcamento || [];
+        const itens = dados.itens || itensAtuais;
+        if (atual && (atual.estoqueBaixado || atual.status === 'concluida')) {
+          if (JSON.stringify(itens) !== JSON.stringify(itensAtuais) || dados.status !== 'concluida') throw new Error('OS concluída: alteração de itens ou reabertura exige revisão de estoque.');
+        }
+        const concluir = dados.status === 'concluida' && !atual?.estoqueBaixado && atual?.status !== 'concluida';
+        const iniciar = dados.status === 'em_andamento' && atual?.status !== 'em_andamento';
+        const movimentos = concluir || iniciar ? await prepararEstoqueOS(tx, itens) : [];
+        for (const ajuste of ajustes) tx.set(ajuste.ref, {valor:ajuste.valor, atualizadoPor:dados.atualizadoPor, atualizadoEm:dados.atualizadoEm}, {merge:true});
+        const alertas = [];
+        if (concluir) {
+          for (const m of movimentos) {
+            tx.set(m.ref, {estoqueAtual: m.novo, atualizadoPor: dados.atualizadoPor, atualizadoEm: dados.atualizadoEm}, {merge:true});
+            if (m.novo <= m.minimo) alertas.push(`${m.nome} (${m.novo} un.)`);
+          }
+        }
+        const baixa = concluir && movimentos.length ? {estoqueBaixado:true, estoqueBaixadoEm:dados.atualizadoEm, estoqueBaixadoPor:dados.atualizadoPor, estoqueDivergencias:[]} : {};
+        tx.set(ref, {...dados, ...baixa}, {merge:true});
+        return alertas;
+      });
     }
 
     async function provisionarComissaoOSNoFinanceiro({ osId, osNumero, clienteNome, categoriaOS, tecnicoNome, valorOS }) {
@@ -7385,8 +8115,12 @@ function ehSmartphoneOuTablet() {
       }
     };
 
+    let salvandoOS = false;
     window.salvarOS = async (e) => {
       e.preventDefault();
+      if (salvandoOS) return;
+      salvandoOS = true;
+      try {
       const idExistente = document.getElementById('os-id').value;
       const id = idExistente || `os_${Date.now()}`;
       const antiga = state.os.find(x => x.id === idExistente);
@@ -7411,15 +8145,15 @@ function ehSmartphoneOuTablet() {
       const assinaturaFinal = assinaturaAlterada ? sigCanvas.toDataURL('image/png') : (antiga?.assinatura || '');
 
       try {
+        const valorOS = Number(document.getElementById('os-valor').value || 0);
+        if (!Number.isFinite(valorOS) || valorOS < 0) throw new Error('Valor da OS inválido.');
+        const planoFinanceiro = antiga && reaisParaCentavos(valorOS) !== reaisParaCentavos(antiga.valorTotal)
+          ? await prepararAlteracaoFinanceiraOS(antiga, valorOS) : null;
+        if (planoFinanceiro === false) return;
         const numero = antiga ? antiga.numero : await proximoNumero('ultimaOS', 'OS');
-        let estoqueBaixado = !!antiga?.estoqueBaixado;
-        let alertasEstoque = [];
-        if (statusNovo === 'concluida' && !estoqueBaixado && (antiga?.itens || []).some(i => i.produtoId)) {
-          alertasEstoque = await baixarEstoqueItensOS(antiga.itens);
-          estoqueBaixado = true;
-        }
-
-        await salvarDocumento('ordens_servico', id, {
+        const itensOS = podeEditarItensOS() ? state.itensOSTemp.map(i => ({...i})) : (antiga?.itens || antiga?.itensOrcamento || []);
+        const alertasEstoque = await salvarOSComEstoque(id, {
+          itens: itensOS,
           numero, clienteId, clienteNome: cliente ? cliente.nome : 'Cliente',
           clienteEndereco: cliente ? (cliente.endereco || '') : (antiga?.clienteEndereco || ''),
           categoria: document.getElementById('os-categoria').value,
@@ -7434,22 +8168,21 @@ function ehSmartphoneOuTablet() {
           protocoloEnviado: antiga ? !!antiga.protocoloEnviado : false,
           protocoloEnviadoEm: antiga?.protocoloEnviadoEm || null,
           protocoloEnviadoPor: antiga?.protocoloEnviadoPor || '',
-          estoqueBaixado,
           criadoPor: antiga?.criadoPor || (state.usuarioAtual?.nome || ''),
           atualizadoPor: state.usuarioAtual?.nome || '',
           concluidoPor,
           criadaEm, iniciadaEm, concluidaEm, atualizadoEm: agoraISO
-        });
+        }, antiga, planoFinanceiro);
         let comissaoProvisionadaInfo = null;
-        if (statusNovo === 'concluida') {
-          comissaoProvisionadaInfo = await provisionarComissaoOSNoFinanceiro({
+        if (statusNovo === 'concluida' && antiga?.status !== 'concluida') {
+          try { comissaoProvisionadaInfo = await provisionarComissaoOSNoFinanceiro({
             osId: id,
             osNumero: numero,
             clienteNome: cliente ? cliente.nome : 'Cliente',
             categoriaOS: document.getElementById('os-categoria').value,
             tecnicoNome: document.getElementById('os-tecnico').value,
             valorOS: Number(document.getElementById('os-valor').value || 0)
-          });
+          }); } catch (err) { showToast('OS salva; comissão não confirmada: ' + err.message, 'warning'); }
         }
 
         fecharModal('modal-os');
@@ -7463,40 +8196,7 @@ function ehSmartphoneOuTablet() {
         }
         if (document.getElementById('tab-painel').classList.contains('active')) carregarPainelSobDemanda();
       } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar OS: ' + err.message, 'error'); }
-    };
-
-    window.lancarOSNoFinanceiro = async (osId) => {
-      const _osCheck = (state.os || []).find(x => x.id === osId);
-      if (_osCheck?.clienteId && await verificarBloqueioCliente(_osCheck.clienteId)) return;
-      if (_osCheck && (_osCheck.lancadoFinanceiro || jaLancadoFinanceiroOS(_osCheck.id, _osCheck.numero))) {
-        showToast(`${_osCheck.numero} já possui lançamento financeiro registrado.`, 'warning');
-        return;
-      }
-      const o = state.os.find(x => x.id === osId);
-      if (!o || o.lancadoFinanceiro) return;
-      const parcelas = await pedirNumeroParcelas(
-        'Lançar OS no Financeiro',
-        `Lançar ${o.numero} (${formatBRL(o.valorTotal)}) no Contas a Receber.\nQuantas parcelas deseja gerar?`,
-        1
-      );
-      if (!parcelas) return;
-      const valorParcela = Number((o.valorTotal / parcelas).toFixed(2));
-      const cliTel = state.clientes.find(c => c.id === o.clienteId)?.telefone || '';
-      try {
-        for (let i = 1; i <= parcelas; i++) {
-          const d = new Date(); d.setMonth(d.getMonth() + (i - 1));
-          await salvarDocumento('financeiro', `fin_${Date.now()}_${i}`, {
-            descricao: `${o.numero} - ${o.clienteNome} (${i}/${parcelas})`, tipo: 'receita', valor: valorParcela,
-            vencimento: d.toISOString().split('T')[0], status: 'pendente', origemId: o.id,
-            clienteTelefone: cliTel, criadoPor: state.usuarioAtual?.nome || ''
-          });
-        }
-        await salvarDocumento('ordens_servico', o.id, { lancadoFinanceiro: true });
-        showToast(`${parcelas} parcela(s) lançada(s) no Financeiro!`, 'success');
-        if (document.getElementById('tab-painel')?.classList.contains('active')) {
-          carregarPainelSobDemanda();
-        }
-      } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao lançar no financeiro.', 'error'); }
+      } finally { salvandoOS = false; }
     };
 
     window.setFiltroOSStatus = (val) => { document.getElementById('filtro-os-status').value = val; renderOS(); };
@@ -7897,60 +8597,10 @@ function ehSmartphoneOuTablet() {
       }
       alternarFornecedorFinanceiro();
       abrirModal('modal-financeiro');
+      window.atualizarPreviewParcelamentoFinanceiro?.();
     };
 
     window.editarFinanceiro = (id) => abrirModalFinanceiro(null, id);
-
-    window.salvarFinanceiro = async (e) => {
-      e.preventDefault();
-      const idExistente = document.getElementById('fin-id').value;
-      const antigo = idExistente ? state.financeiro.find(x => x.id === idExistente) : null;
-      const tipo = document.getElementById('fin-tipo').value;
-      const planoContaId = document.getElementById('fin-conta').value;
-
-      if (!tipo || (tipo !== 'receita' && tipo !== 'despesa')) {
-        showToast('Informe o Grupo (Receita ou Despesa) do Plano de Contas antes de salvar.', 'warning');
-        return;
-      }
-      const baseContas = state.planoContas.length ? state.planoContas : PLANO_CONTAS_PADRAO;
-      const contaValida = baseContas.find(c => c.id === planoContaId && c.grupo === tipo);
-      if (!planoContaId || !contaValida) {
-        showToast('Informe o Subgrupo / Conta (Nível 2) correspondente ao grupo selecionado antes de salvar.', 'warning');
-        return;
-      }
-
-      const planoContaNome = obterNomeContaPlano(planoContaId, tipo);
-      const fornId = tipo === 'despesa' ? document.getElementById('fin-fornecedor').value : '';
-      const forn = state.fornecedores.find(f => f.id === fornId);
-      const status = document.getElementById('fin-status').value;
-      const vencimento = document.getElementById('fin-vencimento').value;
-      const dataPrevistaPagamento = document.getElementById('fin-data-prevista').value || vencimento;
-      const docId = idExistente || `fin_${Date.now()}`;
-      const hoje = new Date().toISOString().split('T')[0];
-
-      try {
-        await salvarDocumento('financeiro', docId, {
-          descricao: document.getElementById('fin-desc').value.trim(),
-          tipo,
-          planoContaId,
-          planoContaNome,
-          fornecedorId: fornId || null,
-          fornecedorNome: forn ? forn.nome : '',
-          valor: Number(document.getElementById('fin-valor').value || 0),
-          vencimento,
-          dataPrevistaPagamento,
-          status,
-          dataPagamento: status === 'pago' ? (antigo?.dataPagamento || hoje) : null,
-          dataBaixa: status === 'pago' ? (antigo?.dataBaixa || antigo?.dataPagamento || hoje) : null,
-          criadoPor: antigo?.criadoPor || (state.usuarioAtual?.nome || ''),
-          atualizadoPor: state.usuarioAtual?.nome || '',
-          atualizadoEm: new Date().toISOString(),
-          baixadoPor: status === 'pago' ? (antigo?.baixadoPor || state.usuarioAtual?.nome || '') : ''
-        });
-        fecharModal('modal-financeiro');
-        showToast(idExistente ? 'Lançamento financeiro atualizado!' : 'Lançamento financeiro salvo!', 'success');
-      } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar lançamento.', 'error'); }
-    };
 
     function obterIntervaloMesAtual() {
       const hoje = new Date();
@@ -7991,6 +8641,15 @@ function ehSmartphoneOuTablet() {
       const atual = obterIntervaloMesAtual();
       const ehMesAtual = (ini === atual.ini && fim === atual.fim);
       document.getElementById('filtro-fin-periodo').value = ehMesAtual ? 'mes_atual' : ((!ini && !fim) ? 'todos' : 'personalizado');
+      renderFinanceiro();
+    };
+
+    window.mostrarBaixadosFinanceiro = () => {
+      for (const id of ['filtro-fin-area', 'filtro-fin-periodo', 'filtro-fin-tipo', 'filtro-fin-origem']) document.getElementById(id).value = 'todos';
+      for (const id of ['filtro-fin-inicio', 'filtro-fin-fim', 'busca-financeiro']) document.getElementById(id).value = '';
+      state._filtroFinIniPreservado = '';
+      state._filtroFinFimPreservado = '';
+      document.getElementById('filtro-fin-status').value = 'pago';
       renderFinanceiro();
     };
 
@@ -8071,92 +8730,142 @@ function ehSmartphoneOuTablet() {
 
     window.confirmarBaixaFinanceiro = async (e) => {
       e.preventDefault();
-      const id = document.getElementById('baixa-fin-id').value;
-      const f = (state.financeiro || []).find(x => x.id === id);
-      const grupoSel = document.getElementById('baixa-fin-grupo').value;
-      const planoContaId = document.getElementById('baixa-fin-conta').value;
-      const dataBaixa = document.getElementById('baixa-fin-data').value;
-      const valorInformado = Number(document.getElementById('baixa-fin-valor')?.value || (f ? f.valor : 0));
+      if (!garantirOnlineParaEscrita()) return;
+      const finId = document.getElementById('baixa-fin-id')?.value;
+      const grupoEscolhido = document.getElementById('baixa-fin-grupo')?.value;
+      const contaId = document.getElementById('baixa-fin-conta')?.value;
+      const dataBaixa = document.getElementById('baixa-fin-data')?.value;
+      const valorPagoAgora = Number(document.getElementById('baixa-fin-valor')?.value || 0);
 
-      if (!id || !f || !grupoSel || (grupoSel !== 'receita' && grupoSel !== 'despesa')) {
-        showToast("Informe a qual Grupo (Receita ou Despesa) pertence o lançamento para concluir a baixa.", 'warning');
+      if (!finId || !grupoEscolhido || !contaId || !dataBaixa || !(valorPagoAgora > 0)) {
+        showToast('Preencha grupo, conta, data da baixa e valor pago válido.', 'warning');
         return;
       }
-      const baseContas = state.planoContas.length ? state.planoContas : PLANO_CONTAS_PADRAO;
-      const contaValida = baseContas.find(c => c.id === planoContaId && c.grupo === grupoSel);
-      if (!planoContaId || !contaValida) {
-        showToast("Informe o Subgrupo / Conta do Plano de Contas antes de concluir a baixa.", 'warning');
-        return;
-      }
-      if (!dataBaixa) { showToast("Informe a data de pagamento.", 'warning'); return; }
-
-      const valorOriginal = Number(f.valor || 0);
-      if (valorInformado <= 0 || valorInformado > valorOriginal + 0.009) {
-        showToast(`Informe um valor válido entre R$ 0,01 e ${formatBRL(valorOriginal)}.`, 'warning');
-        return;
-      }
-
-      const valorPago = Number(valorInformado.toFixed(2));
-      const saldoRestante = Number((valorOriginal - valorPago).toFixed(2));
-      const ehParcial = saldoRestante > 0.009;
-      const planoContaNome = obterNomeContaPlano(planoContaId, grupoSel);
-      const descLimpa = String(f.descricao || '').replace(/\s*\(Saldo Restante\)\s*$/i, '').trim();
 
       try {
-        await salvarDocumento('financeiro', id, {
-          descricao: ehParcial ? `${descLimpa} (Baixa Parcial)` : f.descricao,
-          status: 'pago',
-          tipo: grupoSel,
-          planoContaId,
-          planoContaNome,
-          valor: valorPago,
-          valorOriginalLote: ehParcial ? valorOriginal : (f.valorOriginalLote || valorOriginal),
-          baixaParcial: ehParcial,
-          saldoRestanteGerado: ehParcial ? saldoRestante : 0,
-          dataPagamento: dataBaixa,
-          dataBaixa: dataBaixa,
-          baixadoPor: state.usuarioAtual?.nome || '',
-          baixaRemovidaEm: null,
-          baixaRemovidaPor: '',
-          justificativaExclusaoBaixa: ''
-        });
+        await executarComBloqueioConcorrencia(`baixa_fin_${finId}`, async () => {
+          const finRef = doc(db, 'financeiro', finId);
+          const pagoCent = reaisParaCentavos(valorPagoAgora);
+          const contaObj = (state.planoContas || []).find(c => c.id === contaId);
+          const contaNome = contaObj ? contaObj.nome : (document.getElementById('baixa-fin-conta')?.selectedOptions?.[0]?.text || contaId);
+          const agoraISO = new Date().toISOString();
+          const respNome = state.usuarioAtual?.nome || '';
 
-        if (ehParcial) {
-          const novoIdRestante = `fin_rest_${Date.now()}`;
-          await salvarDocumento('financeiro', novoIdRestante, {
-            descricao: `${descLimpa} (Saldo Restante)`,
-            tipo: grupoSel,
-            planoContaId,
-            planoContaNome,
-            fornecedorId: f.fornecedorId || null,
-            fornecedorNome: f.fornecedorNome || '',
-            clienteId: f.clienteId || null,
-            clienteNome: f.clienteNome || '',
-            clienteTelefone: f.clienteTelefone || '',
-            origemId: f.origemId || null,
-            origemTipo: f.origemTipo || 'saldo_parcial',
-            contratoClienteId: f.contratoClienteId || null,
-            parcelaNumero: f.parcelaNumero || null,
-            parcelaTotal: f.parcelaTotal || null,
-            valor: saldoRestante,
-            valorOriginalLote: f.valorOriginalLote || valorOriginal,
-            parcialDeId: id,
-            vencimento: f.vencimento,
-            dataPrevistaPagamento: f.dataPrevistaPagamento || f.vencimento,
-            status: 'pendente',
-            criadoPor: state.usuarioAtual?.nome || '',
-            atualizadoPor: state.usuarioAtual?.nome || '',
-            atualizadoEm: new Date().toISOString()
+          let saldoRestanteReais = 0;
+          const novoSaldoRef = doc(collection(db, 'financeiro'));
+
+          await runTransaction(db, async (tx) => {
+            const snap = await tx.get(finRef);
+            if (!snap.exists()) {
+              throw new Error('LANCAMENTO_INEXISTENTE');
+            }
+            const atual = snap.data();
+            if (atual.status === 'pago') {
+              throw new Error('JA_QUITADO');
+            }
+
+            const valorOriginalCent = reaisParaCentavos(atual.valor || 0);
+            if (valorOriginalCent <= 0) {
+              throw new Error('SALDO_INVALIDO');
+            }
+            if (pagoCent > valorOriginalCent) {
+              throw new Error('VALOR_EXCEDE_SALDO');
+            }
+
+            const restanteCent = valorOriginalCent - pagoCent;
+            saldoRestanteReais = centavosParaReais(restanteCent);
+            const ehParcial = restanteCent > 0;
+
+            const historicoBaixas = Array.isArray(atual.historicoBaixas) ? [...atual.historicoBaixas] : [];
+            historicoBaixas.push({
+              dataBaixa,
+              valorPago: centavosParaReais(pagoCent),
+              saldoAnterior: centavosParaReais(valorOriginalCent),
+              saldoRestante: saldoRestanteReais,
+              responsavel: respNome,
+              registradoEm: agoraISO
+            });
+
+            tx.set(finRef, {
+              tipo: grupoEscolhido,
+              planoContaId: contaId,
+              planoContaNome: contaNome,
+              valor: centavosParaReais(pagoCent),
+              valorOriginal: atual.valorOriginal || centavosParaReais(valorOriginalCent),
+              status: 'pago',
+              dataPagamento: dataBaixa,
+              dataBaixa,
+              baixadoEm: agoraISO,
+              baixadoPor: respNome,
+              baixaParcial: ehParcial,
+              saldoRestanteGerado: saldoRestanteReais,
+              saldoGeradoId: ehParcial ? novoSaldoRef.id : null,
+              valorOriginalLote: centavosParaReais(valorOriginalCent),
+              historicoBaixas,
+              atualizadoPor: respNome,
+              atualizadoEm: agoraISO
+            }, { merge: true });
+
+            if (ehParcial) {
+              const saldoRef = novoSaldoRef;
+              const descBase = String(atual.descricao || 'Lançamento').replace(/\s*\(Saldo Restante.*\)$/i, '');
+              tx.set(saldoRef, {
+                ...atual,
+                historicoBaixas: [], historicoEstornos: [],
+                valorOriginal: saldoRestanteReais, valorOriginalLote: saldoRestanteReais,
+                baixaParcial: false, saldoGeradoId: null, saldoRestanteGerado: 0,
+                dataPagamento: null, dataBaixa: null, baixadoEm: null, baixadoPor: '', valorBaixado: 0,
+                parcialDeId: null, origemBaixaParcialId: null,
+                justificativaExclusaoBaixa: '', baixaRemovidaEm: null, baixaRemovidaPor: '',
+                descricao: `${descBase} (Saldo Restante)`,
+                tipo: grupoEscolhido,
+                planoContaId: contaId,
+                planoContaNome: contaNome,
+                fornecedorId: atual.fornecedorId || '',
+                fornecedorNome: atual.fornecedorNome || '',
+                valor: saldoRestanteReais,
+                vencimento: atual.vencimento || dataBaixa,
+                dataPrevistaPagamento: atual.dataPrevistaPagamento || atual.vencimento || dataBaixa,
+                status: 'pendente',
+                origemId: atual.origemId || finId,
+                origemTipo: atual.origemTipo || '',
+                lancamentoPaiId: finId,
+                criadoPor: respNome,
+                atualizadoPor: respNome,
+                criadoEm: agoraISO,
+                atualizadoEm: agoraISO
+              }, { merge: true });
+            }
           });
-        }
 
-        fecharModal('modal-baixa-financeiro');
-        if (ehParcial) {
-          showToast(`Baixa parcial de ${formatBRL(valorPago)} registrada! Saldo restante de ${formatBRL(saldoRestante)} mantido pendente.`, 'success');
-        } else {
-          showToast(`Baixa registrada em ${formatarDataBR(dataBaixa)}!`, 'success');
+          fecharModal('modal-baixa-financeiro');
+          if (saldoRestanteReais > 0) {
+            showToast(`Baixa parcial confirmada! Saldo restante de ${formatBRL(saldoRestanteReais)} lançado como pendente.`, 'success');
+          } else {
+            showToast('Baixa financeira confirmada com sucesso!', 'success');
+          }
+        });
+      } catch (err) {
+        if (err.message === 'OFFLINE_BLOCKED') return;
+        if (err.message === 'OPERACAO_EM_ANDAMENTO') {
+          showToast('Baixa já em processamento. Aguarde...', 'warning');
+          return;
         }
-      } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao registrar baixa.', 'error'); }
+        if (err.message === 'JA_QUITADO') {
+          showToast('Este lançamento já foi quitado.', 'warning');
+          return;
+        }
+        if (err.message === 'VALOR_EXCEDE_SALDO') {
+          showToast('O valor informado excede o saldo disponível do lançamento.', 'warning');
+          return;
+        }
+        if (err.message === 'LANCAMENTO_INEXISTENTE' || err.message === 'SALDO_INVALIDO') {
+          showToast('Lançamento inválido ou inexistente para baixa.', 'error');
+          return;
+        }
+        console.error('Erro na baixa financeira:', err);
+        showToast('Erro ao confirmar baixa financeira: ' + (err.message || 'falha inesperada'), 'error');
+      }
     };
 
     window.abrirExcluirBaixaFinanceiro = (id) => {
@@ -8164,30 +8873,57 @@ function ehSmartphoneOuTablet() {
       if (!f) return;
       document.getElementById('exc-baixa-fin-id').value = id;
       document.getElementById('exc-baixa-resumo').innerHTML = `
-        <p class="font-bold text-slate-800">${f.descricao}</p>
+        <p class="font-bold text-slate-800">${escapeHtml(f.descricao)}</p>
         <p>Valor: <strong>${formatBRL(f.valor)}</strong> • Baixa atual: <strong>${formatarDataBR(f.dataPagamento || f.dataBaixa)}</strong></p>
       `;
       document.getElementById('exc-baixa-justificativa').value = '';
       abrirModal('modal-excluir-baixa');
     };
 
+    // 1.1.06: estorno em ordem inversa, com reunificação atômica do saldo direto.
     window.confirmarExcluirBaixa = async (e) => {
       e.preventDefault();
+      if (state.perfil !== 'admin' || !garantirOnlineParaEscrita()) return;
       const id = document.getElementById('exc-baixa-fin-id').value;
       const justificativa = document.getElementById('exc-baixa-justificativa').value.trim();
-      if (!id || !justificativa) { showToast("Informe a justificativa para remoção da baixa.", 'warning'); return; }
+      if (!id || !justificativa) { showToast('Informe a justificativa.', 'warning'); return; }
       try {
-        await salvarDocumento('financeiro', id, {
-          status: 'pendente',
-          dataPagamento: null,
-          dataBaixa: null,
-          justificativaExclusaoBaixa: justificativa,
-          baixaRemovidaPor: state.usuarioAtual?.nome || '',
-          baixaRemovidaEm: new Date().toISOString()
+        await executarComBloqueioConcorrencia(`baixa_fin_${id}`, async () => {
+          const lista = await getDocsFromServer(collection(db, 'financeiro'));
+          const filhos = lista.docs.filter(d => { const f = d.data(); return [f.lancamentoPaiId, f.parcialDeId, f.origemBaixaParcialId].includes(id); });
+          if (filhos.length > 1) throw new Error('Vários saldos vinculados: necessária conferência manual.');
+          const ref = doc(db, 'financeiro', id);
+          const arquivo = doc(collection(db, 'configuracoes'));
+          const agora = new Date().toISOString();
+          const responsavel = state.usuarioAtual?.nome || '';
+          await runTransaction(db, async tx => {
+            const snap = await tx.get(ref);
+            if (!snap.exists() || snap.data().status !== 'pago') throw new Error('Baixa inexistente ou já removida.');
+            const f = snap.data();
+            const filhoRef = f.saldoGeradoId ? doc(db, 'financeiro', f.saldoGeradoId) : filhos[0]?.ref;
+            if (f.saldoGeradoId && filhos.length && filhos[0].id !== f.saldoGeradoId) throw new Error('Vínculos divergentes.');
+            const filhoSnap = filhoRef ? await tx.get(filhoRef) : null;
+            const filho = filhoSnap?.exists() ? filhoSnap.data() : null;
+            if (filhoRef && !filho) throw new Error('Saldo vinculado não localizado.');
+            if ((f.baixaParcial || Number(f.saldoRestanteGerado || 0) > 0) && !filho) throw new Error('Saldo parcial não localizado; confira o histórico.');
+            if (f.grupoDesmembramentoId && !filho && !f.lancamentoPaiId && !f.parcialDeId) throw new Error('Vínculo histórico ambíguo; necessária conferência manual.');
+            if (filho && (![filho.lancamentoPaiId, filho.parcialDeId, filho.origemBaixaParcialId].includes(id) || filho.status !== 'pendente' || filho.dataPagamento || filho.dataBaixa || filho.baixaParcial || filho.saldoGeradoId || Number(filho.valorBaixado || 0) > 0)) throw new Error('Estorne primeiro as baixas posteriores do saldo restante.');
+            const pago = reaisParaCentavos(f.valor);
+            const saldo = filho ? reaisParaCentavos(filho.valor) : 0;
+            if (!(pago > 0) || (filho && !(saldo > 0))) throw new Error('Valores inválidos.');
+            const ultima = Array.isArray(f.historicoBaixas) ? f.historicoBaixas.at(-1) : null;
+            const esperado = ultima?.saldoAnterior ?? f.valorOriginalLote ?? f.valorOriginal;
+            if (filho && (esperado == null || reaisParaCentavos(esperado) !== pago + saldo)) throw new Error('Valor original divergente; necessária conferência manual.');
+            if (filho && (filho.tipo !== f.tipo || (filho.origemId && f.origemId && filho.origemId !== f.origemId))) throw new Error('Saldo com classificação ou origem divergente.');
+            const evento = { data: agora, responsavel, justificativa, valorEstornado: centavosParaReais(pago), saldoReunificado: centavosParaReais(saldo), saldoId: filhoRef?.id || null };
+            tx.set(arquivo, {tipo:'historico_estorno_financeiro', financeiroId:id, evento, tituloAnterior:f, saldoAnterior:filho || null});
+            tx.update(ref, {status:'pendente', valor:centavosParaReais(pago + saldo), valorOriginal:centavosParaReais(pago + saldo), valorOriginalLote:centavosParaReais(pago + saldo), descricao:String(f.descricao || '').replace(/\s*\(Baixa Parcial\)\s*$/i, ''), valorBaixado:0, dataPagamento:null, dataBaixa:null, baixadoEm:null, baixadoPor:'', baixaParcial:false, saldoGeradoId:null, saldoRestanteGerado:0, justificativaExclusaoBaixa:justificativa, baixaRemovidaPor:responsavel, baixaRemovidaEm:agora, atualizadoPor:responsavel, atualizadoEm:agora, historicoEstornos:[...(Array.isArray(f.historicoEstornos) ? f.historicoEstornos : []), evento]});
+            if (filhoRef) tx.delete(filhoRef);
+          });
         });
         fecharModal('modal-excluir-baixa');
-        showToast('Baixa removida e lançada de volta como pendente.', 'info');
-      } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao remover baixa.', 'error'); }
+        showToast('Baixa estornada e saldo reunificado quando aplicável.', 'success');
+      } catch (err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Estorno não realizado: ' + err.message, 'warning'); }
     };
 
     window.cobrarFinanceiroWhatsApp = async (id) => {
@@ -8405,7 +9141,7 @@ function ehSmartphoneOuTablet() {
             corBorda: '#00A859',
             corValor: '#00A859',
             ativo: fTipo === 'receita',
-            onclickStr: "setFiltroFinTipo(document.getElementById('filtro-fin-tipo').value === 'receita' ? 'todos' : 'receita')"
+            onclickStr: "setFiltroFinTipo('receita'); setFiltroFinStatus('pago');"
           }),
           cardResumoFinanceiroHtml({
             titulo: 'DESPESAS',
@@ -8414,7 +9150,7 @@ function ehSmartphoneOuTablet() {
             corBorda: '#f97316',
             corValor: '#f97316',
             ativo: fTipo === 'despesa',
-            onclickStr: "setFiltroFinTipo(document.getElementById('filtro-fin-tipo').value === 'despesa' ? 'todos' : 'despesa')"
+            onclickStr: "setFiltroFinTipo('despesa'); setFiltroFinStatus('pago');"
           }),
           cardResumoFinanceiroHtml({
             titulo: 'SALDO LÍQUIDO (CAIXA)',
@@ -8895,6 +9631,983 @@ function ehSmartphoneOuTablet() {
     };
 
     verificarSessaoInicial();
-  </script>
+  
+
+    (function() {
+      const CONTAS_RECEITA_NIVEL2 = [
+        { id: 'pc_rec_servicos', codigo: '1.01', nome: 'Serviços de Segurança / CFTV' },
+        { id: 'pc_rec_climatizacao', codigo: '1.02', nome: 'Serviços de Climatização' },
+        { id: 'pc_rec_contratos', codigo: '1.03', nome: 'Contratos de Manutenção / Planos' },
+        { id: 'pc_rec_produtos', codigo: '1.04', nome: 'Venda de Produtos / Equipamentos / Kits' },
+        { id: 'pc_rec_diversos', codigo: '1.99', nome: 'Recebimentos Diversos / Outras Receitas' }
+      ];
+
+      const CONTAS_DESPESA_NIVEL2 = [
+        { id: 'pc_desp_materiais', codigo: '2.01', nome: 'Materiais / Equipamentos / Estoque' },
+        { id: 'pc_desp_comissoes', codigo: '2.02', nome: 'Comissões de Serviços / OS' },
+        { id: 'pc_desp_operacional', codigo: '2.03', nome: 'Despesas Operacionais / Combustível / Ferramentas' },
+        { id: 'pc_desp_fixas', codigo: '2.04', nome: 'Despesas Fixas / Administrativas / Impostos' },
+        { id: 'pc_desp_diversos', codigo: '2.99', nome: 'Outras Despesas Diversas' }
+      ];
+
+      function obterContasDoEstado(grupo) {
+        const g = String(grupo || '').trim().toLowerCase();
+        if (!g) return [];
+        try {
+          const st = (typeof state !== 'undefined' && state && Array.isArray(state.planoContas)) ? state.planoContas : [];
+          const filtradas = st.filter(item => {
+            const grp = String(item?.grupo || item?.tipo || '').trim().toLowerCase();
+            return grp === g || (g === 'receita' && grp.startsWith('rec')) || (g === 'despesa' && grp.startsWith('desp'));
+          });
+          if (filtradas.length > 0) {
+            return filtradas.map(item => ({
+              id: String(item.id || item.codigo || item.nome),
+              codigo: String(item.codigo || '').trim(),
+              nome: String(item.nome || item.descricao || item.id || '').trim()
+            }));
+          }
+        } catch (e) {}
+        return (g === 'receita' ? CONTAS_RECEITA_NIVEL2 : CONTAS_DESPESA_NIVEL2).map(x => ({ ...x }));
+      }
+
+      function preencherSelectContaFinanceiro(valorDesejado = '') {
+        const selTipo = document.getElementById('fin-tipo');
+        const selConta = document.getElementById('fin-conta');
+        if (!selTipo || !selConta) return;
+
+        const grupo = String(selTipo.value || '').trim().toLowerCase();
+        if (!grupo) {
+          selConta.innerHTML = '<option value="">Selecione primeiro o Grupo (Receita ou Despesa)...</option>';
+          return;
+        }
+
+        const contas = obterContasDoEstado(grupo);
+        const valorAnterior = String(valorDesejado || selConta.value || '').trim();
+        const rotuloGrupo = grupo === 'receita' ? 'Receita' : 'Despesa';
+
+        const fragment = document.createDocumentFragment();
+        const optPlaceholder = document.createElement('option');
+        optPlaceholder.value = '';
+        optPlaceholder.textContent = `Selecione a subconta de ${rotuloGrupo} (Nível 2)...`;
+        fragment.appendChild(optPlaceholder);
+
+        contas.forEach(c => {
+          const opt = document.createElement('option');
+          opt.value = c.id;
+          opt.textContent = c.codigo ? `${c.codigo} - ${c.nome}` : c.nome;
+          fragment.appendChild(opt);
+        });
+
+        selConta.innerHTML = '';
+        selConta.appendChild(fragment);
+
+        if (valorAnterior && Array.from(selConta.options).some(o => o.value === valorAnterior)) {
+          selConta.value = valorAnterior;
+        } else if (selConta.options.length > 1) {
+          selConta.selectedIndex = 1;
+        }
+      }
+
+      function atualizarFornecedorVisibilidade() {
+        const selTipo = document.getElementById('fin-tipo');
+        const boxForn = document.getElementById('fin-fornecedor-box');
+        if (!selTipo || !boxForn) return;
+        boxForn.classList.toggle('hidden', selTipo.value !== 'despesa');
+      }
+
+      // Exposição global síncrona (não depende de await para já preencher as opções)
+      window.preencherSelectContaFinanceiro = preencherSelectContaFinanceiro;
+      window.popularSelectPlanoContas = (selectId, grupoFiltro = '', valorSelecionado = '') => {
+        if (selectId === 'fin-conta') {
+          const selTipo = document.getElementById('fin-tipo');
+          if (grupoFiltro && selTipo && !selTipo.value) selTipo.value = grupoFiltro;
+          preencherSelectContaFinanceiro(valorSelecionado);
+        }
+      };
+
+      // Delegação de eventos: funciona mesmo se o modal for montado/aberto dinamicamente
+      document.addEventListener('change', (ev) => {
+        const target = ev.target;
+        if (!target) return;
+        if (target.id === 'fin-tipo') {
+          atualizarFornecedorVisibilidade();
+          preencherSelectContaFinanceiro('');
+          if (typeof window.atualizarPreviewParcelamentoFinanceiro === 'function') {
+            window.atualizarPreviewParcelamentoFinanceiro();
+          }
+        } else if (target.id === 'fin-valor' || target.id === 'fin-parcelas') {
+          if (typeof window.atualizarPreviewParcelamentoFinanceiro === 'function') {
+            window.atualizarPreviewParcelamentoFinanceiro();
+          }
+        }
+      }, true);
+
+      document.addEventListener('focusin', (ev) => {
+        const target = ev.target;
+        if (target && target.id === 'fin-conta') {
+          const selTipo = document.getElementById('fin-tipo');
+          if (selTipo && !selTipo.value) selTipo.value = 'receita';
+          if (target.options.length <= 1) {
+            preencherSelectContaFinanceiro(target.value);
+          }
+        }
+      }, true);
+
+      // Observa abertura/exibição do #modal-financeiro para garantir que o select já venha populado
+      const obs = new MutationObserver(() => {
+        const modal = document.getElementById('modal-financeiro');
+        const selTipo = document.getElementById('fin-tipo');
+        const selConta = document.getElementById('fin-conta');
+        if (!modal || !selTipo || !selConta) return;
+        const visivel = !modal.classList.contains('hidden');
+        if (visivel && selTipo.value && selConta.options.length <= 1) {
+          preencherSelectContaFinanceiro(selConta.value);
+        }
+      });
+
+      const iniciarObservador = () => {
+        if (document.body) {
+          obs.observe(document.body, { attributes: true, subtree: true, attributeFilter: ['class'] });
+          preencherSelectContaFinanceiro('');
+        }
+      };
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', iniciarObservador);
+      } else {
+        iniciarObservador();
+      }
+    })();
+    
+
+
+    // =========================================================================
+    // PARCELAMENTO INTERATIVO COM JANELA DE CONFERÊNCIA (+30 DIAS E CENTAVOS EXATOS)
+    // =========================================================================
+    (function() {
+      let _pendenciaParcelamento = null;
+      let _parcelasEditaveis = [];
+      let _gravandoParcelas = false;
+
+      function dividirCentavosExatos(valorTotal, qtd) {
+        const n = Math.max(1, parseInt(qtd || 1, 10));
+        const totalCent = Math.round(Number(valorTotal || 0) * 100);
+        if (totalCent <= 0) return Array.from({ length: n }, () => 0);
+        const base = Math.floor(totalCent / n);
+        const resto = totalCent - (base * n);
+        return Array.from({ length: n }, (_, idx) => {
+          const cent = base + (idx < resto ? 1 : 0);
+          return Number((cent / 100).toFixed(2));
+        });
+      }
+
+      function adicionarDiasISO(dataIsoBase, qtdDias) {
+        const limpo = String(dataIsoBase || '').split('T')[0];
+        const partes = limpo.split('-');
+        let dt;
+        if (partes.length === 3) {
+          dt = new Date(Number(partes[0]), Number(partes[1]) - 1, Number(partes[2]), 12, 0, 0);
+        } else {
+          dt = new Date();
+          dt.setHours(12, 0, 0, 0);
+        }
+        dt.setDate(dt.getDate() + Number(qtdDias || 0));
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const d = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function montarSugestaoParcelas(valorTotal, qtdParcelas, vencBase, dataPrevBase, statusInicial) {
+        const n = Math.max(1, parseInt(qtdParcelas || 1, 10));
+        const valores = dividirCentavosExatos(valorTotal, n);
+        const baseVenc = vencBase || new Date().toISOString().split('T')[0];
+        const basePrev = dataPrevBase || baseVenc;
+        return Array.from({ length: n }, (_, idx) => {
+          const diasOffset = idx * 30;
+          return {
+            numero: idx + 1,
+            total: n,
+            valor: valores[idx],
+            vencimento: adicionarDiasISO(baseVenc, diasOffset),
+            dataPrevista: adicionarDiasISO(basePrev, diasOffset),
+            status: idx === 0 ? (statusInicial || 'pendente') : 'pendente'
+          };
+        });
+      }
+
+      function formatarMoedaSegura(v) {
+        if (typeof formatBRL === 'function') return formatBRL(v);
+        return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+      }
+
+      window.atualizarPreviewParcelamentoFinanceiro = () => {
+        const box = document.getElementById('fin-parcelamento-box');
+        const idEdicao = document.getElementById('fin-id')?.value || '';
+        if (box) box.classList.toggle('hidden', !!idEdicao);
+        if (idEdicao) return;
+
+        const valor = Number(document.getElementById('fin-valor')?.value || 0);
+        const qtd = Math.max(1, parseInt(document.getElementById('fin-parcelas')?.value || '1', 10));
+        const venc = document.getElementById('fin-vencimento')?.value || new Date().toISOString().split('T')[0];
+        const previewEl = document.getElementById('fin-parcelas-preview');
+        if (!previewEl) return;
+
+        if (qtd <= 1) {
+          previewEl.textContent = `Parcela única (1x): ${formatarMoedaSegura(valor)} no vencimento informado.`;
+          return;
+        }
+        const sugestao = montarSugestaoParcelas(valor, qtd, venc, venc, 'pendente');
+        const distintas = Array.from(new Set(sugestao.map(p => p.valor.toFixed(2))));
+        const ultVenc = sugestao[sugestao.length - 1]?.vencimento || venc;
+        if (distintas.length === 1) {
+          previewEl.textContent = `${qtd}x de ${formatarMoedaSegura(sugestao[0].valor)} • 1ª no ato (${typeof formatarDataBR === 'function' ? formatarDataBR(venc) : venc}) até ${typeof formatarDataBR === 'function' ? formatarDataBR(ultVenc) : ultVenc} (+30d). Ao salvar, abrirá a janela de conferência.`;
+        } else {
+          previewEl.textContent = `${qtd}x com divisão exata (${formatarMoedaSegura(sugestao[0].valor)} / ${formatarMoedaSegura(sugestao[sugestao.length - 1].valor)}) • +30d cada. Ao salvar, abrirá a janela de conferência.`;
+        }
+      };
+
+      function renderModalConferenciaParcelas() {
+        const listaEl = document.getElementById('conf-parc-lista');
+        const resumoEl = document.getElementById('conf-parc-resumo-topo');
+        const valEl = document.getElementById('conf-parc-validacao');
+        if (!listaEl || !_pendenciaParcelamento) return;
+
+        const totalEsperadoCent = Math.round(Number(_pendenciaParcelamento.valorTotal || 0) * 100);
+        const somaAtualCent = _parcelasEditaveis.reduce((acc, p) => acc + Math.round(Number(p.valor || 0) * 100), 0);
+        const somaAtual = Number((somaAtualCent / 100).toFixed(2));
+        const diffCent = totalEsperadoCent - somaAtualCent;
+
+        if (resumoEl) {
+          resumoEl.innerHTML = `
+            <div>
+              <strong class="text-slate-800">${escapeHtml(_pendenciaParcelamento.descricao)}</strong>
+              <p class="text-[11px] text-slate-600">${_parcelasEditaveis.length} parcela(s) • 1ª no ato e demais a cada 30 dias</p>
+            </div>
+            <div class="text-right">
+              <span class="block text-[10px] uppercase font-bold text-slate-500">Valor Original Total</span>
+              <strong class="text-sm text-conecta-emerald">${formatarMoedaSegura(_pendenciaParcelamento.valorTotal)}</strong>
+            </div>
+          `;
+        }
+
+        listaEl.innerHTML = _parcelasEditaveis.map((p, idx) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center">
+            <div class="sm:col-span-3">
+              <span class="font-extrabold text-conecta-emerald block">${idx + 1}/${p.total} ${idx === 0 ? '(No Ato)' : `(+${idx * 30}d)`}</span>
+              <span class="text-[11px] text-slate-500">${idx === 0 ? 'Vencimento inicial' : 'Intervalo de 30 dias'}</span>
+            </div>
+            <div class="sm:col-span-4">
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Vencimento</label>
+              <input type="date" value="${escapeAttr(p.vencimento)}" onchange="atualizarDataParcelaConferencia(${idx}, this.value)" class="w-full border bg-white rounded-lg px-2.5 py-1.5 text-xs font-semibold" />
+            </div>
+            <div class="sm:col-span-3">
+              <label class="block text-[10px] font-bold uppercase text-slate-500 mb-0.5">Valor (R$)</label>
+              <input type="number" step="0.01" min="0" value="${Number(p.valor || 0).toFixed(2)}" onchange="atualizarValorParcelaConferencia(${idx}, this.value)" class="w-full border bg-white rounded-lg px-2.5 py-1.5 text-xs font-extrabold text-right" />
+            </div>
+            <div class="sm:col-span-2 text-right">
+              <span class="inline-block px-2 py-1 rounded text-[10px] font-bold ${p.status === 'pago' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">${p.status === 'pago' ? 'PAGO' : 'PENDENTE'}</span>
+            </div>
+          </div>
+        `).join('');
+
+        if (valEl) {
+          if (diffCent === 0) {
+            valEl.innerHTML = `
+              <span class="font-bold text-conecta-green">✓ Soma das parcelas bate exatamente com o total: <strong>${formatarMoedaSegura(somaAtual)}</strong></span>
+              <span class="text-[11px] text-slate-500">Diferença: R$ 0,00</span>
+            `;
+          } else {
+            const diffReais = Number((diffCent / 100).toFixed(2));
+            valEl.innerHTML = `
+              <span class="font-bold text-rose-600">⚠ Soma atual: <strong>${formatarMoedaSegura(somaAtual)}</strong> (Diferença de <strong>${diffReais > 0 ? '+' : ''}${formatarMoedaSegura(diffReais)}</strong> em relação ao total de ${formatarMoedaSegura(_pendenciaParcelamento.valorTotal)})</span>
+              <button type="button" onclick="ajustarDiferencaNaUltimaParcela()" class="px-2.5 py-1 rounded-lg bg-rose-600 text-white font-bold text-[11px]">Ajustar na última parcela</button>
+            `;
+          }
+        }
+      }
+
+      window.atualizarDataParcelaConferencia = (idx, novaData) => {
+        if (_gravandoParcelas) return;
+        if (!_parcelasEditaveis[idx] || !novaData) return;
+        _parcelasEditaveis[idx].vencimento = novaData;
+        _parcelasEditaveis[idx].dataPrevista = novaData;
+      };
+
+      window.atualizarValorParcelaConferencia = (idx, novoValor) => {
+        if (_gravandoParcelas) return;
+        if (!_parcelasEditaveis[idx]) return;
+        _parcelasEditaveis[idx].valor = Number(Number(novoValor || 0).toFixed(2));
+        renderModalConferenciaParcelas();
+      };
+
+      window.ajustarDiferencaNaUltimaParcela = () => {
+        if (_gravandoParcelas) return;
+        if (!_pendenciaParcelamento || !_parcelasEditaveis.length) return;
+        const totalEsperadoCent = Math.round(Number(_pendenciaParcelamento.valorTotal || 0) * 100);
+        const outrasCent = _parcelasEditaveis.slice(0, -1).reduce((acc, p) => acc + Math.round(Number(p.valor || 0) * 100), 0);
+        const ultimaCent = Math.max(0, totalEsperadoCent - outrasCent);
+        _parcelasEditaveis[_parcelasEditaveis.length - 1].valor = Number((ultimaCent / 100).toFixed(2));
+        renderModalConferenciaParcelas();
+      };
+
+      window.recalcularParcelasPadraoModal = () => {
+        if (_gravandoParcelas) return;
+        if (!_pendenciaParcelamento) return;
+        _parcelasEditaveis = montarSugestaoParcelas(
+          _pendenciaParcelamento.valorTotal,
+          _pendenciaParcelamento.qtdParcelas,
+          _pendenciaParcelamento.vencimentoBase,
+          _pendenciaParcelamento.dataPrevBase,
+          _pendenciaParcelamento.status
+        );
+        renderModalConferenciaParcelas();
+      };
+
+      window.cancelarConferenciaParcelas = () => {
+        if (_gravandoParcelas) return;
+        _pendenciaParcelamento = null;
+        _parcelasEditaveis = [];
+        if (typeof fecharModal === 'function') fecharModal('modal-conferencia-parcelas');
+      };
+
+      async function gravarParcelasNoFinanceiro(payloadBase, parcelasLista) {
+        if (!garantirOnlineParaEscrita()) throw new Error('OFFLINE_BLOCKED');
+        if (state.perfil !== 'admin') throw new Error('Somente administradores podem gravar lançamentos.');
+        const totalParc = parcelasLista.length;
+        const centavos = parcelasLista.map(p => Math.round(Number(p.valor) * 100));
+        const esperado = Math.round(Number(payloadBase.valorTotal) * 100);
+        if (!totalParc || totalParc > 36 || !Number.isSafeInteger(esperado) || esperado <= 0 || centavos.some(c => !Number.isSafeInteger(c) || c <= 0) || centavos.reduce((a,b) => a+b,0) !== esperado || parcelasLista.some(p => !/^\d{4}-\d{2}-\d{2}$/.test(p.vencimento || ''))) throw new Error('Confira os valores positivos, vencimentos e total das parcelas.');
+        const grupoLoteId = payloadBase.operacaoId || (payloadBase.operacaoId = doc(collection(db, 'financeiro')).id);
+        const instante = new Date().toISOString();
+        const refs = parcelasLista.map((p,i) => doc(db, 'financeiro', `fin_${grupoLoteId}_${i+1}`));
+        await runTransaction(db, async tx => {
+          const snaps = await Promise.all(refs.map(ref => tx.get(ref)));
+          if (snaps.some(x => x.exists())) throw new Error('Este lote já existe ou possui conflito. Confira o Financeiro antes de repetir.');
+          for (let i = 0; i < totalParc; i++) {
+            const p = parcelasLista[i];
+            const estaPago = p.status === 'pago';
+          tx.set(refs[i], {
+            descricao: totalParc > 1 ? `${payloadBase.descBase} (${i + 1}/${totalParc})` : payloadBase.descBase,
+            tipo: payloadBase.tipo,
+            planoContaId: payloadBase.planoContaId,
+            planoContaNome: payloadBase.planoContaNome,
+            valor: Number(Number(p.valor || 0).toFixed(2)),
+            vencimento: p.vencimento,
+            dataPrevistaPagamento: p.dataPrevista || p.vencimento,
+            status: estaPago ? 'pago' : 'pendente',
+            origemTipo: 'avulso',
+            loteParcelamentoId: totalParc > 1 ? grupoLoteId : '',
+            parcelaNumero: i + 1,
+            parcelaTotal: totalParc,
+            fornecedorId: payloadBase.fornecedorId,
+            fornecedorNome: payloadBase.fornecedorNome,
+            dataPagamento: estaPago ? (p.vencimento || new Date().toISOString().split('T')[0]) : null,
+            dataBaixa: estaPago ? (p.vencimento || new Date().toISOString().split('T')[0]) : null,
+            criadoPor: state.usuarioAtual?.nome || '',
+            criadoEm: instante
+          });
+          }
+        });
+      }
+
+      window.confirmarGravarParcelasConferidas = async () => {
+        if (_gravandoParcelas || !_pendenciaParcelamento || !_parcelasEditaveis.length) return;
+        const totalEsperadoCent = Math.round(Number(_pendenciaParcelamento.valorTotal || 0) * 100);
+        const somaAtualCent = _parcelasEditaveis.reduce((acc, p) => acc + Math.round(Number(p.valor || 0) * 100), 0);
+        if (somaAtualCent !== totalEsperadoCent) {
+          showToast(`A soma das parcelas (${formatarMoedaSegura(somaAtualCent / 100)}) precisa bater com o valor total de ${formatarMoedaSegura(_pendenciaParcelamento.valorTotal)}.`, 'warning');
+          return;
+        }
+
+        _gravandoParcelas = true;
+        const btn = document.getElementById('btn-confirmar-parcelas-lote');
+        if (btn) { btn.disabled = true; btn.textContent = 'Gravando...'; }
+        try {
+          const payload = _pendenciaParcelamento;
+          const lista = _parcelasEditaveis.map(x => ({ ...x }));
+          await gravarParcelasNoFinanceiro(payload, lista);
+          _pendenciaParcelamento = null;
+          _parcelasEditaveis = [];
+          if (typeof fecharModal === 'function') fecharModal('modal-conferencia-parcelas');
+          if (typeof fecharModal === 'function') fecharModal('modal-financeiro');
+          showToast(`${lista.length} parcelas gravadas com sucesso (Total: ${formatarMoedaSegura(payload.valorTotal)})!`, 'success');
+        } catch (err) {
+          if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao gravar parcelas: ' + err.message, 'error');
+        } finally {
+          _gravandoParcelas = false;
+          if (btn) { btn.disabled = false; btn.textContent = 'Confirmar e Gravar Parcelas'; }
+        }
+      };
+
+      window.salvarFinanceiro = async (e) => {
+        e.preventDefault();
+        if (_gravandoParcelas || _pendenciaParcelamento) return;
+        const idExistente = document.getElementById('fin-id').value;
+        const tipo = document.getElementById('fin-tipo').value;
+        const planoContaId = document.getElementById('fin-conta').value;
+        const planoContaObj = (state.planoContas || []).find(c => c.id === planoContaId);
+        const valorTotal = Number(document.getElementById('fin-valor').value || 0);
+        const vencimentoBase = document.getElementById('fin-vencimento').value || new Date().toISOString().split('T')[0];
+        const dataPrevBase = document.getElementById('fin-data-prevista').value || vencimentoBase;
+        const status = document.getElementById('fin-status').value;
+        const fornecedorId = tipo === 'despesa' ? (document.getElementById('fin-fornecedor')?.value || '') : '';
+        const fornecedorObj = fornecedorId ? (state.fornecedores || []).find(f => f.id === fornecedorId) : null;
+        const descBase = document.getElementById('fin-desc').value.trim();
+        const qtdParcelas = idExistente ? 1 : Math.max(1, parseInt(document.getElementById('fin-parcelas')?.value || '1', 10));
+
+        if (!['receita', 'despesa'].includes(tipo)) { showToast('Selecione o Grupo (Receita ou Despesa).', 'warning'); return; }
+        const contasValidas = state.planoContas.length ? state.planoContas : PLANO_CONTAS_PADRAO;
+        if (!planoContaId || !contasValidas.some(c => c.id === planoContaId && c.grupo === tipo)) { showToast('Selecione o Subgrupo / Conta do Plano de Contas.', 'warning'); return; }
+        if (!Number.isSafeInteger(Math.round(valorTotal * 100)) || valorTotal <= 0 || (!idExistente && (!Number.isInteger(qtdParcelas) || qtdParcelas > 36 || Math.round(valorTotal * 100) < qtdParcelas))) { showToast('Informe um valor maior que zero.', 'warning'); return; }
+
+        const planoContaNomeCalc = planoContaObj
+          ? `${planoContaObj.codigo ? planoContaObj.codigo + ' - ' : ''}${planoContaObj.nome}`
+          : (document.getElementById('fin-conta')?.selectedOptions?.[0]?.text || '');
+
+        if (idExistente) {
+          try {
+            const atual = (state.financeiro || []).find(x => x.id === idExistente) || {};
+            await salvarDocumento('financeiro', idExistente, {
+              descricao: descBase,
+              tipo,
+              planoContaId,
+              planoContaNome: planoContaNomeCalc || (atual.planoContaNome || ''),
+              valor: valorTotal,
+              vencimento: vencimentoBase,
+              dataPrevistaPagamento: dataPrevBase,
+              status,
+              fornecedorId,
+              fornecedorNome: fornecedorObj ? fornecedorObj.nome : '',
+              dataPagamento: status === 'pago' ? (atual.dataPagamento || atual.dataBaixa || new Date().toISOString().split('T')[0]) : null,
+              dataBaixa: status === 'pago' ? (atual.dataBaixa || atual.dataPagamento || new Date().toISOString().split('T')[0]) : null,
+              atualizadoPor: state.usuarioAtual?.nome || '',
+              atualizadoEm: new Date().toISOString()
+            });
+            if (typeof fecharModal === 'function') fecharModal('modal-financeiro');
+            showToast('Lançamento financeiro atualizado!', 'success');
+          } catch (err) {
+            if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar lançamento: ' + err.message, 'error');
+          }
+          return;
+        }
+
+        const payloadBase = {
+          descBase,
+          descricao: descBase,
+          tipo,
+          planoContaId,
+          planoContaNome: planoContaNomeCalc,
+          valorTotal,
+          vencimentoBase,
+          dataPrevBase,
+          status,
+          fornecedorId,
+          fornecedorNome: fornecedorObj ? fornecedorObj.nome : '',
+          qtdParcelas
+        };
+
+        // Quando há parcelamento (2x ou mais), abre a janela de conferência sugerindo datas (+30d) e valores exatos em centavos
+        if (qtdParcelas > 1) {
+          _pendenciaParcelamento = payloadBase;
+          _parcelasEditaveis = montarSugestaoParcelas(valorTotal, qtdParcelas, vencimentoBase, dataPrevBase, status);
+          renderModalConferenciaParcelas();
+          if (typeof abrirModal === 'function') abrirModal('modal-conferencia-parcelas');
+          return;
+        }
+
+        _gravandoParcelas = true;
+        try {
+          await gravarParcelasNoFinanceiro(payloadBase, montarSugestaoParcelas(valorTotal, 1, vencimentoBase, dataPrevBase, status));
+          if (typeof fecharModal === 'function') fecharModal('modal-financeiro');
+          showToast('Lançamento salvo!', 'success');
+        } catch (err) {
+          if (err.message !== 'OFFLINE_BLOCKED') showToast('Erro ao salvar lançamento: ' + err.message, 'error');
+        } finally { _gravandoParcelas = false; }
+      };
+    })();
+
+
+
+    // =========================================================================
+    // CORREÇÃO LANÇAR OS NO FINANCEIRO (ABERTURA DO PROMPT + PARCELAMENTO EXATO)
+    // =========================================================================
+    window.pedirNumeroParcelas = (titulo, mensagem, valorPadrao = 1) => {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('modal-prompt');
+        const input = document.getElementById('prompt-input');
+        const tituloEl = document.getElementById('prompt-titulo');
+        const msgEl = document.getElementById('prompt-mensagem');
+        const btnOk = document.getElementById('prompt-btn-ok');
+        const btnCancel = document.getElementById('prompt-btn-cancelar');
+
+        if (!modal || !input || !btnOk || !btnCancel) {
+          const resp = window.prompt(`${titulo}\n\n${mensagem}`, String(valorPadrao));
+          resolve(resp ? Math.max(1, parseInt(resp, 10) || 1) : null);
+          return;
+        }
+
+        const residualTxt = document.getElementById('prompt-motivo-cliente');
+        if (residualTxt) residualTxt.remove();
+        input.classList.remove('hidden');
+        input.type = 'number';
+        input.min = '1';
+        input.max = '36';
+        input.value = String(valorPadrao || 1);
+
+        if (tituloEl) tituloEl.textContent = titulo;
+        if (msgEl) msgEl.textContent = mensagem;
+
+        const limpar = (val) => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          btnOk.onclick = null;
+          btnCancel.onclick = null;
+          resolve(val);
+        };
+
+        btnOk.onclick = () => limpar(Math.max(1, parseInt(input.value || '1', 10) || 1));
+        btnCancel.onclick = () => limpar(null);
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => { input.focus(); input.select(); }, 60);
+      });
+    };
+
+    window.lancarOSNoFinanceiro = async (osId) => {
+      try {
+        if (!garantirOnlineParaEscrita()) return;
+
+        let o = (state.os || []).find(x => x.id === osId);
+        if (!o) {
+          const listaOS = await carregarColecao('ordens_servico').catch(() => []);
+          if (listaOS.length) state.os = listaOS;
+          o = (state.os || []).find(x => x.id === osId);
+        }
+        if (!o) {
+          showToast('Ordem de Serviço não encontrada. Recarregue a lista e tente novamente.', 'error');
+          return;
+        }
+
+        if (o.clienteId && typeof verificarBloqueioCliente === 'function') {
+          if (await verificarBloqueioCliente(o.clienteId)) return;
+        }
+
+        if (!state.financeiro || !state.financeiro.length) {
+          try { state.financeiro = await carregarColecao('financeiro'); } catch (e) {}
+        }
+
+        if (o.lancadoFinanceiro || (typeof jaLancadoFinanceiroOS === 'function' && jaLancadoFinanceiroOS(o.id, o.numero))) {
+          showToast(`${o.numero} já possui lançamento financeiro registrado.`, 'warning');
+          return;
+        }
+
+        const valorTotalOS = Number(o.valorTotal || 0);
+        if (valorTotalOS <= 0) {
+          showToast(`A ${o.numero} está com valor zerado (R$ 0,00). Informe um valor antes de lançar no Financeiro.`, 'warning');
+          return;
+        }
+
+        const parcelas = await window.pedirNumeroParcelas(
+          'Lançar OS no Financeiro',
+          `Lançar ${o.numero} (${formatBRL(valorTotalOS)}) no Contas a Receber.\nQuantas parcelas deseja gerar?`,
+          1
+        );
+        if (!parcelas) return;
+        if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 36 || reaisParaCentavos(valorTotalOS) < parcelas) throw new Error('Quantidade de parcelas inválida (máximo 36 e mínimo R$ 0,01 por parcela).');
+
+        const valoresParcelas = typeof dividirEmCentavos === 'function'
+          ? dividirEmCentavos(valorTotalOS, parcelas)
+          : Array.from({ length: parcelas }, (_, idx) => {
+              const totCent = Math.round(valorTotalOS * 100);
+              const base = Math.floor(totCent / parcelas);
+              const resto = totCent - base * parcelas;
+              return Number(((base + (idx < resto ? 1 : 0)) / 100).toFixed(2));
+            });
+
+        const cliObj = (state.clientes || []).find(c => c.id === o.clienteId);
+        const cliTel = o.clienteTelefone || cliObj?.telefone || '';
+        const contaPadrao = o.categoria === 'climatizacao' ? 'pc_rec_climatizacao' : 'pc_rec_servicos';
+        const contaNomePadrao = o.categoria === 'climatizacao' ? '1.02 - Serviços de Climatização' : '1.01 - Serviços de Segurança / CFTV';
+        const grupoLoteId = parcelas > 1 ? `lote_os_${Date.now()}` : '';
+        const baseDate = new Date();
+        baseDate.setHours(12, 0, 0, 0);
+
+        if (state.perfil !== 'admin') throw new Error('Somente administradores podem lançar OS no Financeiro.');
+        if (!Number.isInteger(parcelas) || parcelas < 1 || parcelas > 450 || reaisParaCentavos(valorTotalOS) < parcelas) throw new Error('Quantidade de parcelas inválida.');
+        const existentes = await buscarParcelasVinculadasOSAsync(o);
+        if (existentes.length) throw new Error('Já existem títulos vinculados à OS.');
+        const osRef = doc(db, 'ordens_servico', o.id);
+        const instante = new Date().toISOString();
+        await runTransaction(db, async tx => {
+          const snap = await tx.get(osRef);
+          if (!snap.exists() || snap.data().lancadoFinanceiro || reaisParaCentavos(snap.data().valorTotal) !== reaisParaCentavos(valorTotalOS)) throw new Error('OS alterada ou já lançada. Reabra a OS.');
+        for (let i = 0; i < parcelas; i++) {
+          const d = new Date(baseDate.getTime());
+          d.setDate(d.getDate() + (i * 30));
+          const vencISO = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+          const finId = `fin_os_${o.id}_${grupoLoteId || instante}_${i + 1}`;
+          tx.set(doc(db, 'financeiro', finId), {
+            descricao: parcelas > 1 ? `${o.numero} - ${o.clienteNome} (${i + 1}/${parcelas})` : `${o.numero} - ${o.clienteNome}`,
+            tipo: 'receita',
+            planoContaId: contaPadrao,
+            planoContaNome: contaNomePadrao,
+            valor: valoresParcelas[i],
+            vencimento: vencISO,
+            dataPrevistaPagamento: vencISO,
+            status: 'pendente',
+            origemTipo: 'os',
+            origemId: o.id,
+            osId: o.id,
+            osNumero: o.numero,
+            clienteId: o.clienteId || '',
+            clienteNome: o.clienteNome || '',
+            clienteTelefone: cliTel,
+            loteParcelamentoId: grupoLoteId,
+            parcelaNumero: i + 1,
+            parcelaTotal: parcelas,
+            criadoPor: state.usuarioAtual?.nome || '',
+            criadoEm: new Date().toISOString()
+          });
+
+        }
+
+          tx.set(osRef, {lancadoFinanceiro:true, lancadoFinanceiroEm:instante, lancadoFinanceiroPor:state.usuarioAtual?.nome || '', atualizadoEm:instante}, {merge:true});
+        });
+
+        o.lancadoFinanceiro = true;
+        if (typeof renderOS === 'function') renderOS();
+        if (document.getElementById('tab-painel')?.classList.contains('active')) {
+          carregarPainelSobDemanda();
+        }
+        showToast(`${parcelas} parcela(s) da ${o.numero} lançada(s) no Financeiro (Total: ${formatBRL(valorTotalOS)})!`, 'success');
+      } catch (err) {
+        console.error('Erro em lancarOSNoFinanceiro:', err);
+        if (err.message !== 'OFFLINE_BLOCKED') {
+          showToast('Erro ao lançar OS no Financeiro: ' + (err.message || err), 'error');
+        }
+      }
+    };
+
+
+
+    // =========================================================================
+    // PROTEÇÃO ORÇAMENTO E OS COM FINANCEIRO (BLOQUEIO + GRID + ATUALIZAÇÃO)
+    // =========================================================================
+    async function obterDocumentosFinanceiroAtualizados() {
+      if (Array.isArray(state.financeiro) && state.financeiro.length > 0) {
+        return state.financeiro;
+      }
+      try {
+        if (typeof carregarColecao === 'function') {
+          const docs = await carregarColecao('financeiro');
+          if (Array.isArray(docs)) {
+            state.financeiro = docs;
+            return docs;
+          }
+        }
+      } catch (e) {}
+      return state.financeiro || [];
+    }
+
+    function tituloReceitaVinculadoOS(f, os) {
+      if (f.tipo !== 'receita' || f.origemTipo === 'comissao_os') return false;
+      if (f.origemId === os.id || f.osId === os.id) return true;
+      if (f.origemId || f.osId) return false;
+      return !!os.numero && (f.osNumero === os.numero ||
+        (['os','ordem_servico'].includes(f.origemTipo) && String(f.descricao || '').startsWith(os.numero + ' - ')));
+    }
+    function temBaixaFinanceiraOS(f) {
+      return f.status !== 'pendente' || Number(f.valorBaixado || 0) > 0 || !!f.dataBaixa || !!f.dataPagamento || !!f.baixaParcial || !!f.lancamentoPaiId;
+    }
+    async function buscarParcelasVinculadasOSAsync(osObj) {
+      if (!osObj) return [];
+      const snap = await getDocsFromServer(collection(db, 'financeiro'));
+      return snap.docs.map(d => ({...d.data(), id:d.id})).filter(f => tituloReceitaVinculadoOS(f, osObj));
+    }
+    async function prepararAlteracaoFinanceiraOS(os, valor) {
+      const snap = await getDocsFromServer(collection(db, 'financeiro'));
+      const docs = snap.docs.map(d => ({id:d.id, dados:d.data()}));
+      const parcelas = docs.filter(p => tituloReceitaVinculadoOS({...p.dados,id:p.id}, os));
+      if (docs.some(p => p.id === `com_${os.id}` || (p.dados.origemTipo === 'comissao_os' && p.dados.origemId === os.id))) {
+        showToast('OS com comissão provisionada: alteração de valor exige revisão da comissão.', 'warning'); return false;
+      }
+      if (os.lancadoFinanceiro && !parcelas.length) throw new Error('OS marcada como lançada, mas sem títulos localizados. Revise o Financeiro.');
+      if (parcelas.some(p => temBaixaFinanceiraOS(p.dados))) {
+        exibirGridParcelasOSBloqueio(os, valor, parcelas.map(p => ({...p.dados,id:p.id}))); return false;
+      }
+      parcelas.sort((a,b) => String(a.dados.vencimento || '').localeCompare(String(b.dados.vencimento || '')) || a.id.localeCompare(b.id));
+      if (parcelas.length) {
+        if (state.perfil !== 'admin') throw new Error('Somente administradores podem alterar valores com títulos vinculados.');
+        if (reaisParaCentavos(valor) < parcelas.length) throw new Error('Valor insuficiente para manter todas as parcelas positivas.');
+        if (!await confirmarAcao({titulo:'Atualizar parcelas a receber?', mensagem:`${os.numero}: ${formatBRL(os.valorTotal)} → ${formatBRL(valor)}. Redistribuir o novo valor igualmente entre ${parcelas.length} títulos pendentes, mantendo vencimentos?`, textoConfirmar:'Atualizar OS e Financeiro'})) return false;
+      }
+      return {parcelas, valores:parcelas.length ? dividirEmCentavos(valor, parcelas.length) : []};
+    }
+
+    function exibirGridParcelasOSBloqueio(osObj, novoValorOS, parcelas) {
+      const tituloEl = document.getElementById('os-div-titulo');
+      const subEl = document.getElementById('os-div-sub');
+      const alertaEl = document.getElementById('os-div-alerta');
+      const gridEl = document.getElementById('os-div-grid');
+      if (!tituloEl || !subEl || !alertaEl || !gridEl) return;
+
+      const valorAtualOS = Number(osObj.valorTotal || 0);
+      const totalBaixado = (parcelas || []).reduce((acc, p) => {
+        if (p.status === 'pago') return acc + Number(p.valorBaixado || p.valor || 0);
+        return acc + Number(p.valorBaixado || 0);
+      }, 0);
+
+      tituloEl.textContent = `Alteração Bloqueada — ${osObj.numero} (${osObj.clienteNome || 'Cliente'})`;
+      subEl.textContent = `Valor atual da OS: ${formatBRL(valorAtualOS)} • Tentativa de novo valor: ${formatBRL(novoValorOS)}`;
+      alertaEl.innerHTML = `
+        <p class="font-extrabold">Esta OS já possui baixa(s) realizada(s) no Financeiro (${formatBRL(totalBaixado)} baixado).</p>
+        <p>Enquanto houver baixa ativa, o valor da OS fica protegido contra alteração. Para alterar o valor, exclua <strong>somente a(s) baixa(s)</strong> no Financeiro (mantendo os títulos a receber).</p>
+      `;
+
+      gridEl.innerHTML = `
+        <table class="w-full text-xs text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700 uppercase border-b">
+              <th class="py-2 px-3">Documento / Descrição</th>
+              <th class="py-2 px-3">Vencimento</th>
+              <th class="py-2 px-3 text-right">Valor Título</th>
+              <th class="py-2 px-3 text-right">Valor Baixado</th>
+              <th class="py-2 px-3 text-center">Situação</th>
+              <th class="py-2 px-3 text-right">Divergência c/ OS</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${(parcelas || []).map(p => {
+              const vTit = Number(p.valor || 0);
+              const vBx = p.status === 'pago' ? Number(p.valorBaixado || p.valor || 0) : Number(p.valorBaixado || 0);
+              const diff = Number((vBx - valorAtualOS).toFixed(2));
+              const temBaixa = p.status === 'pago' || vBx > 0;
+              return `
+                <tr class="border-b">
+                  <td class="py-2 px-3 font-semibold">${escapeHtml(p.descricao || p.id)}</td>
+                  <td class="py-2 px-3">${formatarDataBR(p.vencimento)}</td>
+                  <td class="py-2 px-3 text-right font-bold">${formatBRL(vTit)}</td>
+                  <td class="py-2 px-3 text-right font-bold ${temBaixa ? 'text-rose-600' : 'text-slate-600'}">${formatBRL(vBx)}</td>
+                  <td class="py-2 px-3 text-center"><span class="px-2 py-0.5 rounded font-bold ${temBaixa ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-800'}">${temBaixa ? 'BAIXADO' : 'PENDENTE'}</span></td>
+                  <td class="py-2 px-3 text-right font-bold ${diff !== 0 && temBaixa ? 'text-rose-600' : 'text-slate-500'}">${temBaixa ? (diff === 0 ? 'Sem divergência' : (diff > 0 ? '+' : '') + formatBRL(diff)) : '-'}</td>
+                </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      `;
+
+      if (typeof abrirModal === 'function') abrirModal('modal-os-parcelas-divergencia');
+    }
+
+    async function verificarProtecaoOrcamentoOS(orcObj, osVinculada = null) {
+      if (!orcObj) return false;
+      let osRef = osVinculada || (state.os || []).find(o =>
+        o.id === orcObj.osGeradaId ||
+        o.orcamentoId === orcObj.id ||
+        (orcObj.osGeradaNumero && o.numero === orcObj.osGeradaNumero)
+      );
+
+      if (!osRef && (orcObj.osGeradaId || orcObj.status === 'aprovado')) {
+        try {
+          const listaOS = await carregarColecao('ordens_servico');
+          if (listaOS.length) state.os = listaOS;
+          osRef = (state.os || []).find(o =>
+            o.id === orcObj.osGeradaId ||
+            o.orcamentoId === orcObj.id ||
+            (orcObj.osGeradaNumero && o.numero === orcObj.osGeradaNumero)
+          );
+        } catch (e) {}
+      }
+
+      const parcelasOS = osRef ? await buscarParcelasVinculadasOSAsync(osRef) : [];
+      const osConcluidaOuGerada = !!(osRef || orcObj.osGeradaId || orcObj.osGeradaNumero || orcObj.status === 'aprovado');
+
+      if (osConcluidaOuGerada && (osRef || parcelasOS.length > 0)) {
+        const statusOSLabel = osRef ? String(osRef.status || '').replace('_', ' ').toUpperCase() : 'GERADA';
+        const finMsg = parcelasOS.length
+          ? `• Financeiro: ${parcelasOS.length} título(s) vinculado(s) (Total: ${formatBRL(parcelasOS.reduce((a, b) => a + Number(b.valor || 0), 0))}).`
+          : '• Financeiro: nenhum título vinculado ainda.';
+        await confirmarAcao({
+          titulo: `Orçamento Protegido: ${orcObj.numero}`,
+          mensagem: `Este orçamento está bloqueado contra alteração porque já gerou a ${osRef?.numero || orcObj.osGeradaNumero || 'OS'} (Status da OS: ${statusOSLabel}).
+
+${finMsg}
+
+Se precisar revisar quantidades ou itens, cancele primeiro a abertura da OS na tela da OS (quando não houver baixa financeira).`,
+          textoConfirmar: 'Entendi',
+          perigoso: true
+        });
+        return true;
+      }
+      return false;
+    }
+
+    // Intercepta clique direto em botões de editar orçamento (inclusive se o menu ou renderização abrir o modal)
+    const _abrirOrcOriginal = window.abrirModalOrcamento;
+    window.abrirModalOrcamento = async (id = null) => {
+      if (id) {
+        let orc = (state.orcamentos || []).find(x => x.id === id);
+        if (!orc && navigator.onLine) {
+          try {
+            const listaOrc = await carregarColecao('orcamentos');
+            if (listaOrc.length) state.orcamentos = listaOrc;
+            orc = (state.orcamentos || []).find(x => x.id === id);
+          } catch (e) {}
+        }
+        if (orc && await verificarProtecaoOrcamentoOS(orc)) return;
+      }
+      if (typeof _abrirOrcOriginal === 'function') return await _abrirOrcOriginal(id);
+    };
+
+    const _salvarOrcOriginal = window.salvarOrcamento;
+    window.salvarOrcamento = async (e) => {
+      if (e && e.preventDefault) e.preventDefault();
+      const idExistente = document.getElementById('orc-id')?.value || '';
+      if (idExistente) {
+        const orcAnt = (state.orcamentos || []).find(x => x.id === idExistente);
+        if (orcAnt && await verificarProtecaoOrcamentoOS(orcAnt)) return;
+      }
+      if (typeof _salvarOrcOriginal === 'function') return await _salvarOrcOriginal(e);
+    };
+
+    // =========================================================================
+    // REFORÇO DE CANCELAR ABERTURA DA OS PARA AJUSTES / REVISÃO DE ORÇAMENTO
+    // =========================================================================
+    // 1.1.05: cancelamento transacional com arquivo histórico administrativo.
+    function vinculoFinanceiroCancelamento(f, os) {
+      return tituloReceitaVinculadoOS(f, os) || f.origemId === os.id || f.osId === os.id ||
+        f.id === `com_${os.id}` || String(f.id || '').startsWith(`fin_os_${os.id}_`) ||
+        (!!os.numero && (f.osNumero === os.numero || (['os','ordem_servico','comissao_os'].includes(f.origemTipo) && String(f.descricao || '').includes(os.numero))));
+    }
+    function motivoBloqueioCancelamento(os) {
+      if (!os || !['agendada','em_andamento'].includes(os.status) || os.concluidaEm) return 'OS concluída ou situação incompatível.';
+      if (os.estoqueBaixado || os.estoqueBaixadoEm) return 'OS com movimentação de estoque.';
+      if (os.lancadoFinanceiro || os.lancadoFinanceiroEm) return 'OS com vínculo financeiro.';
+      return '';
+    }
+    function osPermiteCancelarAberturaParaAjuste(os) {
+      return state.perfil === 'admin' && !motivoBloqueioCancelamento(os) && !(state.financeiro || []).some(f => vinculoFinanceiroCancelamento(f, os));
+    }
+    window.osPermiteCancelarAberturaParaAjuste = osPermiteCancelarAberturaParaAjuste;
+    window.cancelarAberturaOSParaAjuste = async (idParam = '') => {
+      if (state.perfil !== 'admin' || !garantirOnlineParaEscrita()) return;
+      const id = String(idParam || document.getElementById('os-id')?.value || '').trim();
+      if (!id) return;
+      try {
+        await executarComBloqueioConcorrencia(`cancelar_os_${id}`, async () => {
+          const lista = await getDocsFromServer(collection(db, 'ordens_servico'));
+          const registro = lista.docs.find(d => d.id === id || d.data().numero === id);
+          if (!registro) throw new Error('OS não encontrada.');
+          const os = {...registro.data(), id:registro.id};
+          const motivo = motivoBloqueioCancelamento(os);
+          if (motivo) throw new Error(motivo);
+          const orcs = await getDocsFromServer(collection(db, 'orcamentos'));
+          const vinculados = orcs.docs.filter(d => d.id === os.orcamentoId || (os.orcamentoNumero && d.data().numero === os.orcamentoNumero) || d.data().osGeradaId === os.id || d.data().osGeradaNumero === os.numero);
+          if (vinculados.length > 1 || (!vinculados.length && (os.orcamentoId || os.orcamentoNumero))) throw new Error('Vínculo de orçamento inconsistente. Revise antes de cancelar.');
+          const orc = vinculados[0];
+          const ok = await confirmarAcao({titulo:`Cancelar abertura — ${os.numero}`, mensagem:`A OS será retirada da lista ativa e preservada integralmente no histórico administrativo.${orc ? ' O orçamento será liberado para revisão.' : ''} Nenhum estorno será realizado. Continuar?`, textoConfirmar:'Cancelar abertura', perigoso:true});
+          if (!ok) return;
+          const fin = await getDocsFromServer(collection(db, 'financeiro'));
+          if (fin.docs.some(d => vinculoFinanceiroCancelamento({...d.data(), id:d.id}, os))) throw new Error('Existem títulos ou comissões vinculados. Cancelamento bloqueado.');
+          const osRef = doc(db,'ordens_servico',os.id);
+          const arquivoRef = doc(db,'configuracoes',`historico_cancelamento_${os.id}`);
+          const agora = new Date().toISOString();
+          const autor = state.usuarioAtual?.nome || '';
+          await runTransaction(db, async tx => {
+            const atual = await tx.get(osRef);
+            const arquivo = await tx.get(arquivoRef);
+            const com = await tx.get(doc(db,'financeiro',`com_${os.id}`));
+            const orcAtual = orc ? await tx.get(orc.ref) : null;
+            if (!atual.exists() || arquivo.exists()) throw new Error('OS já cancelada ou inexistente.');
+            const dados = atual.data();
+            if (JSON.stringify(dados) !== JSON.stringify(registro.data())) throw new Error('OS alterada em outra sessão. Reabra e tente novamente.');
+            const bloqueio = motivoBloqueioCancelamento(dados);
+            if (bloqueio || com.exists()) throw new Error(bloqueio || 'Comissão vinculada.');
+            if (orcAtual && (!orcAtual.exists() || JSON.stringify(orcAtual.data()) !== JSON.stringify(orc.data()) || (orcAtual.data().osGeradaId && orcAtual.data().osGeradaId !== os.id) || (orcAtual.data().osGeradaNumero && orcAtual.data().osGeradaNumero !== os.numero))) throw new Error('Orçamento alterado ou vinculado a outra OS.');
+            tx.set(arquivoRef,{tipo:'historico_cancelamento_os',osId:os.id,numero:os.numero,canceladaEm:agora,canceladaPor:autor,osOriginal:dados,orcamentoId:orc?.id || null});
+            if (orc) tx.set(orc.ref,{status:'enviado',osGeradaId:null,osGeradaNumero:null,revisaoSolicitadaEm:agora,revisaoSolicitadaPor:autor,atualizadoEm:agora,atualizadoPor:autor},{merge:true});
+            tx.delete(osRef);
+          });
+          state.os = state.os.filter(o => o.id !== os.id);
+          if (orc) state.orcamentos = state.orcamentos.map(o => o.id === orc.id ? {...o,status:'enviado',osGeradaId:null,osGeradaNumero:null} : o);
+          fecharModal('modal-os');
+          renderOS(); renderOrcamentos();
+          showToast(`${os.numero} cancelada e preservada no histórico.`, 'success');
+        });
+      } catch(err) { if (err.message !== 'OFFLINE_BLOCKED') showToast('Cancelamento não realizado: '+err.message,'error'); }
+    };
+    window.cancelarAberturaOSParaRevisao = window.cancelarAberturaOSParaAjuste;
+
+    function sincronizarBotaoCancelarAberturaNoModalOS(osObj) {
+      const formEl = document.getElementById('form-os');
+      if (!formEl || !osObj || state.perfil !== 'admin') return;
+
+      const podeCancelar = osPermiteCancelarAberturaParaAjuste(osObj);
+      let boxVinc = document.getElementById('os-vinculo-orcamento-box');
+      let txtVinc = document.getElementById('os-vinculo-orcamento-texto');
+      let btnCancelAbr = document.getElementById('btn-cancelar-abertura-os');
+
+      if (!boxVinc) {
+        boxVinc = document.createElement('div');
+        boxVinc.id = 'os-vinculo-orcamento-box';
+        boxVinc.className = 'p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs flex flex-wrap items-center justify-between gap-2';
+        txtVinc = document.createElement('div');
+        txtVinc.id = 'os-vinculo-orcamento-texto';
+        txtVinc.className = 'text-amber-950 font-semibold';
+        btnCancelAbr = document.createElement('button');
+        btnCancelAbr.type = 'button';
+        btnCancelAbr.id = 'btn-cancelar-abertura-os';
+        btnCancelAbr.className = 'px-3 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs';
+        btnCancelAbr.textContent = '↩ Cancelar abertura da OS (Ajustar)';
+        btnCancelAbr.setAttribute('onclick', 'cancelarAberturaOSParaAjuste()');
+        boxVinc.appendChild(txtVinc);
+        boxVinc.appendChild(btnCancelAbr);
+
+        const rodapeForm = formEl.querySelector('div.flex.flex-wrap.justify-between.items-center.gap-2.pt-2');
+        if (rodapeForm) {
+          formEl.insertBefore(boxVinc, rodapeForm);
+        } else {
+          formEl.appendChild(boxVinc);
+        }
+      }
+
+      if (txtVinc) {
+        txtVinc.textContent = osObj.orcamentoNumero
+          ? `OS ${osObj.numero} vinculada ao Orçamento ${osObj.orcamentoNumero}.`
+          : `OS ${osObj.numero} (${String(osObj.status || '').replace('_', ' ').toUpperCase()}).`;
+      }
+
+      if (btnCancelAbr) {
+        btnCancelAbr.removeAttribute("onclick");
+        btnCancelAbr.onclick = () => window.cancelarAberturaOSParaAjuste(osObj.id);
+        btnCancelAbr.classList.toggle('hidden', !podeCancelar);
+        btnCancelAbr.textContent = osObj.orcamentoNumero
+          ? '↩ Cancelar abertura da OS (Ajustar Orçamento)'
+          : '↩ Cancelar abertura da OS (Ajustar)';
+      }
+
+      boxVinc.classList.toggle('hidden', !podeCancelar && !osObj.orcamentoNumero);
+    }
+
+    const renderOSBaseCancelamento = window.renderOS;
+    window.renderOS = () => {
+      renderOSBaseCancelamento();
+      if (state.perfil !== 'admin') return;
+      const lista = document.getElementById('lista-os');
+      if (!lista) return;
+      for (const btn of lista.querySelectorAll('button[onclick]')) {
+        const os = state.os.find(o => btn.getAttribute('onclick') === `editarOS('${o.id}')`);
+        if (!os || !osPermiteCancelarAberturaParaAjuste(os)) continue;
+        const cancelar = document.createElement('button');
+        cancelar.type = 'button';
+        cancelar.className = 'btn-cancelar-abertura-card px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-semibold';
+        cancelar.textContent = 'Cancelar Abertura';
+        cancelar.onclick = () => window.cancelarAberturaOSParaAjuste(os.id);
+        btn.parentElement.insertBefore(cancelar,btn);
+      }
+    };
+
+</script>
 </body>
 </html>
